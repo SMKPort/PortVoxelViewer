@@ -88,7 +88,7 @@ return '<section class="v4-hero"><div class="v4-hero-content">'+
   '<div class="buttons">'+b("go-eventos","EVENTOS DO JOGO","gold")+
   b("go-alertas","DESTINO DOS ALERTAS","ghost")+
   b("go-mente","NEXUS MIND","ghost")+
-  b("go-chat","COMUNICADOR","ghost")+'</div>'+
+  b("go-chat","COMUNICADOR","ghost")+b("go-reservatorios","RESERVATÓRIOS","gold")+'</div>'+
   card("ÚLTIMAS ATIVIDADES",logView(12));
 }
 ,

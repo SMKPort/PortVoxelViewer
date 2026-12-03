@@ -15,6 +15,7 @@
     {name:"Nexus Client",detail:"Pareamento e status do mod",route:"cliente",tags:"minecraft neoforge"},
     {name:"Visão Arcana",detail:"Análise visual manual pelo F9",copy:"/nexusclient vision menu",tags:"captura imagem gemini"},
     {name:"Nexus Mind",detail:"Memórias e painel de IA",route:"mente",tags:"inteligencia"},
+    {name:"Reservatórios Arcanos",detail:"Adrenalina, dosagens RP e IA",route:"reservatorios",tags:"injecao aplicação 15% adrenalina recursos reservas"},
     {name:"Alertas do Nexus",detail:"Configurar notificações",route:"alertas",tags:"avisos"},
     {name:"Eventos do jogo",detail:"Registros observáveis do cliente",route:"eventos",tags:"historico"},
     {name:"Configurações",detail:"Conexão e permissões",route:"config",tags:"seguranca"},

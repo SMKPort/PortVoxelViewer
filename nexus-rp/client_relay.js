@@ -6,6 +6,7 @@ const {askGemini,aiStatus}=require("./ai_conversation.js");
 const {synthesizeSpeech}=require("./speech_synthesis.js");
 const {askPrivate}=require("./private_conversation.js");
 const {route:chatRoute}=require("./chat_channel.js");
+const {validate:validateReservoir,question:reservoirQuestion}=require("./reservoir_rules.js");
 const {notes:checkedNotes,affinities:checkedAffinities}=require("./memory_context.js");
 const {analyzeVision,validate:validateVision}=require("./vision_analysis.js");
 const JOB_MAX_AGE=120000;
@@ -144,8 +145,8 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
       return true;
     }
     cleanup();
-    if(["/api/client/pair/new","/api/client/pair/exchange","/api/client/chat","/api/client/chat/settings","/api/client/voice","/api/client/action","/api/client/monitor/settings","/api/client/alerts/settings","/api/client/hearing/settings","/api/client/hearing/fact","/api/client/mind/settings","/api/client/arcane/settings"].includes(route)&&!limit(req))return err(res,429,"Limite de requisições. Reduza a frequência.");
-    const userPaths=new Set(["/api/client/pair/new","/api/client/status","/api/client/events","/api/client/chat","/api/client/chat/settings","/api/client/voice","/api/client/ai/status","/api/client/action","/api/client/job","/api/client/monitor/settings","/api/client/alerts","/api/client/alerts/settings","/api/client/hearing","/api/client/hearing/settings","/api/client/hearing/fact","/api/client/mind/settings","/api/client/arcane","/api/client/arcane/settings"]);
+    if(["/api/client/pair/new","/api/client/pair/exchange","/api/client/chat","/api/client/chat/settings","/api/client/reservoir/apply","/api/client/voice","/api/client/action","/api/client/monitor/settings","/api/client/alerts/settings","/api/client/hearing/settings","/api/client/hearing/fact","/api/client/mind/settings","/api/client/arcane/settings"].includes(route)&&!limit(req))return err(res,429,"Limite de requisições. Reduza a frequência.");
+    const userPaths=new Set(["/api/client/pair/new","/api/client/status","/api/client/events","/api/client/chat","/api/client/chat/settings","/api/client/reservoir/apply","/api/client/voice","/api/client/ai/status","/api/client/action","/api/client/job","/api/client/monitor/settings","/api/client/alerts","/api/client/alerts/settings","/api/client/hearing","/api/client/hearing/settings","/api/client/hearing/fact","/api/client/mind/settings","/api/client/arcane","/api/client/arcane/settings"]);
     const clientPaths=new Set(["/api/client/pair/exchange","/api/client/poll","/api/client/telemetry","/api/client/mind","/api/client/ack","/api/client/monitor/state","/api/client/alerts/state","/api/client/hearing/transcribe","/api/client/hearing/state","/api/client/hearing/reply","/api/client/tts","/api/client/arcane/state","/api/client/private/reply","/api/client/vision/analyze"]);
     if(!userPaths.has(route)&&!clientPaths.has(route))return err(res,404,"Rota desconhecida.");
     if(userPaths.has(route)&&!guardUser(req,res))return true;
@@ -216,6 +217,37 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
           allowedBody+" caracteres).");
         send(res,200,enqueue("chat",{message,...destination}));return true;
       }catch(e){return err(res,422,String(e.message));}
+    }
+    if(route==="/api/client/reservoir/apply"&&req.method==="POST"){
+      try{
+        if(!health().online)return err(res,503,
+          "Nexus Client offline. Abra o Minecraft, pareie e autorize /nexusclient chat on.");
+        const data=await body(req,2200);
+        const operation=validateReservoir(data);
+        // Both the AI message and the manual/voice chat use the same user-owned route.
+        const destination=chatRoute(data);
+        const generated=await askAI({
+          question:reservoirQuestion(operation),history:[],online:true,
+          player:session?.player||"",events:[],mind:null,
+          ownerMemories:[],affinities:[]
+        });
+        const reply=String(generated?.text||"").trim();
+        if(!reply)return err(res,502,"Gemini não retornou uma confirmação narrativa.");
+        const parts=splitChatReply(reply,safeBodyLimit(destination,194));
+        if(!parts.length)return err(res,502,"Resposta vazia da IA.");
+        const ids=[],now=Date.now();
+        for(let i=0;i<parts.length;i++)
+          ids.push(enqueue("chat",{
+            message:"[Nexus Aterna] "+parts[i],...destination
+          },now+i*6500).jobId);
+        send(res,200,{ok:true,queued:true,jobId:ids[0],jobIds:ids,
+          reply,operation,model:String(generated?.model||"Gemini")});
+        return true;
+      }catch(e){
+        return err(res,Number(e.publicStatus)||422,
+          e.publicStatus?String(e.message).slice(0,250):
+          "Não foi possível registrar a aplicação: "+String(e.message||"").slice(0,180));
+      }
     }
     if(route==="/api/client/voice"&&req.method==="POST"){
       try{

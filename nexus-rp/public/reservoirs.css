@@ -1,0 +1,39 @@
+/* Nexus Aterna: fictional RP reservoirs, inherits the existing dark/gold design. */
+.nexus-reservoir-list{display:grid;gap:14px}
+.nexus-reservoir-card{
+  padding:16px;background:linear-gradient(115deg,#19141d,#111017);
+  border:1px solid #554039;border-radius:15px;box-shadow:inset 0 0 0 1px #ffffff08
+}
+.nexus-reservoir-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.nexus-reservoir-title strong{font-weight:700;letter-spacing:.02em;color:#ebd8bb;overflow-wrap:anywhere}
+.nexus-reservoir-percent{font-size:24px;font-weight:800;color:#f0c279;font-variant-numeric:tabular-nums}
+.nexus-reservoir-meter{height:12px;background:#372431;border-radius:99px;overflow:hidden;border:1px solid #73503d}
+.nexus-reservoir-meter>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8d233c,#e0a15f,#ffe5a0);transition:width .3s ease}
+.nexus-reservoir-level,.nexus-reservoir-add,.nexus-reservoir-order{display:grid;gap:11px;margin-top:14px}
+.nexus-reservoir-level label,.nexus-reservoir-add label,.nexus-reservoir-order label{
+  display:grid;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#c9ad91
+}
+.nexus-reservoir-level input,.nexus-reservoir-add input,.nexus-reservoir-order input,
+.nexus-reservoir-order select{
+  box-sizing:border-box;display:block;width:100%;max-width:100%;padding:12px;border-radius:10px;
+  background:#100e16;border:1px solid #6b4a44;color:#f4e9dd;font:inherit;
+}
+.nexus-reservoir-level .btn,.nexus-reservoir-add .btn,.nexus-reservoir-order .btn{justify-self:stretch;min-height:40px}
+.nexus-reservoir-preview{padding:13px 14px;border:1px dashed #8a6b4a;background:#1a1520;border-radius:11px;color:#eecf99;font-variant-numeric:tabular-nums}
+.nexus-reservoir-history-list{display:grid;gap:10px;max-height:520px;overflow-y:auto;margin-top:14px}
+.nexus-reservoir-history{padding:12px 14px;border-left:3px solid #bd7e42;background:#17121a;border-radius:8px;display:grid;gap:6px}
+.nexus-reservoir-history strong{color:#f0c279}
+.nexus-reservoir-history span{font-variant-numeric:tabular-nums;color:#f6dfc0}
+.nexus-reservoir-history small{color:#b7aaa5}
+.nexus-reservoir-history p{margin:0;color:#e7dad1;overflow-wrap:anywhere}
+@media(min-width:850px){
+  .nexus-reservoir-level{grid-template-columns:1fr auto auto;align-items:end}
+  .nexus-reservoir-level input{max-width:150px}
+  .nexus-reservoir-add{grid-template-columns:minmax(0,1fr) 115px;align-items:end}
+  .nexus-reservoir-add button{grid-column:1/-1}
+}
+@media(max-width:500px){
+  .nexus-reservoir-card{padding:12px}
+  .nexus-reservoir-percent{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){.nexus-reservoir-meter>span{transition:none}}
