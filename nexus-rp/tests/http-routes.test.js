@@ -60,6 +60,18 @@ test("HTTP real: pareamento, mensagem e ACK não derrubam o servidor",async()=>{
     assert.equal(affinityScript.status,200,"Afinidades script must load from the live server");
     assert.match(affinityScript.headers.get("content-type")||"",/javascript/i);
     assert.match(await affinityScript.text(),/NexusRPAffinityUpgrade/);
+    // Regression: all tab JS/CSS must be publicly served, or the page is blank.
+    const reservoirScript=await fetch(base+"/reservoirs.js?v=4.0.7");
+    assert.equal(reservoirScript.status,200,"Reservatórios JS must be publicly served");
+    assert.match(reservoirScript.headers.get("content-type")||"",/text\/javascript/);
+    assert.match(await reservoirScript.text(),/NexusRPReservoirsUpgrade/);
+    const reservoirStyle=await fetch(base+"/reservoirs.css?v=4.0.7");
+    assert.equal(reservoirStyle.status,200,"Reservatórios CSS must be publicly served");
+    assert.match(reservoirStyle.headers.get("content-type")||"",/text\/css/);
+    assert.match(await reservoirStyle.text(),/nexus-reservoir-card/);
+    const website=await fetch(base+"/#reservatorios");
+    assert.equal(website.status,200,"Deep link must serve the site");
+    assert.match(await website.text(),/data-page="reservatorios"/);
     const forbidden=await request(base+"/.env");
     assert.equal(forbidden.status,404,"Static allowlist must remain restrictive");
     const unauthorized=await request(base+"/api/client/pair/new","POST","wrong",{});
