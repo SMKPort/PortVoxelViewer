@@ -105,7 +105,7 @@ if(d.has("chatChannel")){
  if(!/^(?:&[0-9a-fk-or]){0,8}$/.test(c.chatFormatting)||
     !/^(?:&[0-9a-fk-or]){0,8}$/.test(c.chatBodyFormatting))
    throw Error("Código de cor inválido. Use &6&l no prefixo e &f na mensagem.");
- if(c.chatChannel==="custom"&&!/^[a-z0-9_.:-]+(?: [a-z0-9_.:-]+){0,2}$/.test(c.chatCustomCommand))
+ if(c.chatChannel==="custom"&&!/^[a-z0-9_.:-]+(?: [a-z0-9_.:-]+){0,5}$/.test(c.chatCustomCommand))
    throw Error("Comando personalizado inválido. Exemplos: /rp, /f chat e /somake:rp.");
  c.chatUsePrefix=d.has("chatUsePrefix");
 }

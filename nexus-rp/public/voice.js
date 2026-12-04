@@ -58,7 +58,7 @@ window.NexusRPVoiceUpgrade=function(rp,views){
         '<div class="voice-ai-state" id="voiceAIStatus"><strong>'+status+'</strong><small>'+(aiInfo?.model?E(aiInfo.model):"Gemini via Render")+'</small></div>'+
         '<div class="buttons">'+button("check","VERIFICAR IA","ghost")+button("clear","LIMPAR CONVERSA","ghost")+'</div>'+
         (!capable?'<div class="notice">Reconhecimento de voz não disponível neste navegador. Use Chrome ou Edge com microfone habilitado, ou o campo de texto ao lado.</div>':'')+
-        '<p class="hint">Ative o microfone e diga “Nexus, preciso te contar algo”. Depois converse naturalmente. O navegador precisa permanecer ativo e pode enviar o áudio ao serviço de reconhecimento próprio. Sua transcrição é encaminhada ao Gemini para responder.</p></section>'+
+        '<p class="hint">Ative o microfone e diga “Nexus, injete 15% de adrenalina” ou “Nexus, quanto de adrenalina resta?”. O Nexus consultará os reservatórios cadastrados nesta mesma sessão. Depois converse naturalmente. O navegador precisa permanecer ativo e pode enviar o áudio ao serviço de reconhecimento próprio. Sua transcrição é encaminhada ao Gemini para responder.</p></section>'+
       '<section class="card voice-card"><div class="card-header"><h2>DIÁLOGO</h2></div>'+
         '<div class="voice-transcript"><small>VOCÊ</small><p id="voiceTranscript">'+E(lastInterim||lastTranscript||"Aguardando sua voz...")+'</p></div>'+
         '<div class="voice-transcript"><small>NEXUS ATERNA</small><p id="voiceReply">'+E(lastReply||"Aguardando pergunta...")+'</p></div>'+
@@ -68,6 +68,7 @@ window.NexusRPVoiceUpgrade=function(rp,views){
         '<textarea name="transcript" maxlength="500" rows="2" placeholder="Pode falar de qualquer assunto ou continuar a conversa..." required></textarea></label>'+
         '<div class="buttons"><button class="btn alt" type="submit">ENVIAR PARA O NEXUS</button></div></form>'+
         '<div class="divider"></div><div class="voice-history" id="voiceHistory">'+(recent||'<p class="hint">Sua conversa aparecerá aqui.</p>')+'</div>'+
+        ''<p class="hint">Pedidos de aplicação, consulta de saldos e avisos de falta de recursos são interpretados pela Voz do Nexus. Os níveis são guardados na aba Reservatórios Arcanos deste navegador.</p>'+
         '<p class="hint">Destino das respostas Gemini: <strong>'+E(channel)+
         '</strong>. Prefixo '+E(prefixStyle)+'[Nexus Aterna] e mensagem &amp;r'+E(bodyStyle)+
         '. Configurável em Configurações. Requer mod pareado e /nexusclient chat on. A IA não executa comandos do Minecraft por voz.</p></section></div>';
@@ -136,6 +137,20 @@ window.NexusRPVoiceUpgrade=function(rp,views){
     const config=rp.state.config;
     const channel=["local","global","custom"].includes(config.chatChannel)?
       config.chatChannel:"local";
+    // Reservoir commands are resolved against the owner's saved RP inventory.
+    // Do not ask Gemini to calculate balances or guess which resource exists.
+    const resource=typeof rp.reservoirVoiceTurn==="function"
+      ?await rp.reservoirVoiceTurn(turn.question):null;
+    if(resource?.handled){
+      lastReply=resource.reply;
+      lastMemoryContext=resource.context||"Reservatório consultado no painel do Port.";
+      history.push({role:"user",text:turn.question.slice(0,500)},
+        {role:"model",text:lastReply.slice(0,450)});
+      history=history.slice(-24);
+      store();
+      rp.log("Voz do Nexus: consulta aos reservatórios realizada.","VOZ");
+      return resource;
+    }
     const affinities=rp.state.config.shareAffinitiesAI===true&&
       typeof window.NexusRPAffinitySelect==="function"?
       window.NexusRPAffinitySelect(turn.question,rp.state.affinities||[],6):[];
@@ -143,6 +158,8 @@ window.NexusRPVoiceUpgrade=function(rp,views){
       transcript:turn.raw,followUp:turn.followUp,
       history:history.slice(-16),memoryLookup:settings.useMemories===true,
       affinities,
+      reservoirs:typeof rp.reservoirContext==="function"?
+        rp.reservoirContext(turn.question):[],
       channel,command:config.chatCustomCommand||"",
       format:config.chatFormatting??"&6&l",
       bodyFormat:config.chatBodyFormatting??"&f"

@@ -32,4 +32,19 @@ function question(action){
     "prótese arcana. Repita o percentual restante EXATAMENTE como informado. "+
     "Não ofereça instruções médicas, não invente efeitos físicos ou valores.";
 }
-module.exports={validate,validPercent,round,format,question};
+function checkedInventory(input){
+  if(!Array.isArray(input))return [];
+  const seen=new Set(),out=[];
+  for(const item of input.slice(0,12)){
+    if(!item||typeof item!=="object"||Array.isArray(item))continue;
+    const name=String(item.name||"").trim();
+    if(!NAME.test(name)||/\/\//.test(name)||seen.has(name.toLocaleLowerCase("pt-BR")))continue;
+    try{
+      const level=validPercent(item.level);
+      out.push({name,level});
+      seen.add(name.toLocaleLowerCase("pt-BR"));
+    }catch(error){continue;}
+  }
+  return out;
+}
+module.exports={validate,validPercent,round,format,question,checkedInventory};

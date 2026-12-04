@@ -6,7 +6,7 @@ const {askGemini,aiStatus}=require("./ai_conversation.js");
 const {synthesizeSpeech}=require("./speech_synthesis.js");
 const {askPrivate}=require("./private_conversation.js");
 const {route:chatRoute}=require("./chat_channel.js");
-const {validate:validateReservoir,question:reservoirQuestion}=require("./reservoir_rules.js");
+const {validate:validateReservoir,question:reservoirQuestion,checkedInventory}=require("./reservoir_rules.js");
 const {notes:checkedNotes,affinities:checkedAffinities}=require("./memory_context.js");
 const {analyzeVision,validate:validateVision}=require("./vision_analysis.js");
 const JOB_MAX_AGE=120000;
@@ -266,9 +266,15 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
         const ownerMemories=data.memoryLookup===true?
           await lookupOwnerMemories(question):[];
         const affinities=checkedAffinities(data.affinities);
+        // The browser shares RP balances only on a related spoken question.
+        // This is context for Gemini, never authority to mutate browser state.
+        const related=/reservat|reserva|estoque|saldo|recursos?/i.test(question)||
+          checkedInventory(data.reservoirs).some(r=>
+            question.toLocaleLowerCase("pt-BR").includes(r.name.toLocaleLowerCase("pt-BR")));
+        const reservoirs=related?checkedInventory(data.reservoirs):[];
         const generated=await askAI({
           question,history:data.history,online:true,player:session?.player||"",events,mind,
-          ownerMemories,affinities
+          ownerMemories,affinities,reservoirs
         });
         const reply=String(generated?.text||"").trim();
         if(!reply)return err(res,502,"A IA não retornou uma resposta.");

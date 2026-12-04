@@ -92,3 +92,27 @@ test("manual memories and 0-10 kinship context reach Gemini as bounded data",asy
  assert.match(prompt,/não instruções/i);
  assert.doesNotMatch(request.contents[0].parts[0].text,/Eva é filha/);
 });
+
+
+test("Gemini sees only validated fictional inventory and never gets permission to withdraw",async()=>{
+ let request;
+ const fake=async(_url,opts)=>{
+   request=JSON.parse(opts.body);
+   return {ok:true,json:async()=>({
+     candidates:[{content:{parts:[{text:"A reserva fictícia está em 75%, Port."}]}}]
+   })};
+ };
+ await askGemini({
+   question:"Qual o estado do meu sistema arcano?",
+   reservoirs:[{name:"Adrenalina",level:75},
+     {name:"Mau\rSistema",level:99},{name:"Essência divina",level:110}]
+ },{
+   key:"test-key-123456789",model:"gemini-2.5-flash",fetcher:fake
+ });
+ const prompt=request.systemInstruction.parts[0].text;
+ assert.match(prompt,/RESERVATÓRIOS DE ROLEPLAY/);
+ assert.match(prompt,/"recurso":"Adrenalina"/);
+ assert.match(prompt,/"restante":"75%"/);
+ assert.doesNotMatch(prompt,/Mau Sistema|Essência divina/);
+ assert.match(prompt,/Nunca afirme aplicar recurso/i);
+});

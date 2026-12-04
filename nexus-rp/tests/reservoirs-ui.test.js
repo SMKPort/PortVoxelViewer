@@ -24,8 +24,8 @@ function page(state){
 test("Website loads the reservoirs navigation, styles, script and quick search",()=>{
   const html=load("index.html");
   assert.match(html,/data-page="reservatorios"/);
-  assert.match(html,/src="\/reservoirs\.js\?v=4\.0\.7"/);
-  assert.match(html,/href="\/reservoirs\.css\?v=4\.0\.7"/);
+  assert.match(html,/src="\/reservoirs\.js\?v=4\.0\.8"/);
+  assert.match(html,/href="\/reservoirs\.css\?v=4\.0\.8"/);
   assert.match(load("app.js"),/NexusRPReservoirsUpgrade/);
   assert.match(load("v4-shell.js"),/route:"reservatorios"/);
 });
