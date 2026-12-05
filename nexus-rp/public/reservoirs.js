@@ -34,7 +34,7 @@ window.NexusRPReservoirsUpgrade=function(rp,views){
   const itemById=id=>S.reservoirs.find(r=>r.id===id);
   const folded=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
     .toLowerCase();
-  const nameBoundary=/[\\p{L}\\p{N}]/u;
+  const nameBoundary=/[\p{L}\p{N}]/u;
   function mentionsName(text,name){
     const phrase=folded(text),query=folded(name);
     if(!query)return false;
