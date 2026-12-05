@@ -45,7 +45,7 @@ test("Initial sample has 75 percent, command text and secure Gemini channel flow
   assert.match(p.html,/15 pontos percentuais/);
   assert.ok(!p.html.includes("secret-not-for-html"));
   assert.match(load("reservoirs.js"),/await rp\.clientQueue\("\/reservoir\/apply"/);
-  assert.match(load("reservoirs.js"),/latest\.level=after/);
+  assert.match(load("reservoirs.js"),/current\.level=after/);
 });
 test("Untrusted resource names and AI replies must be escaped, not rendered as HTML",()=>{
   const p=page({
