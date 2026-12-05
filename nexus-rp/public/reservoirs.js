@@ -67,7 +67,7 @@ window.NexusRPReservoirsUpgrade=function(rp,views){
     if(matches.length>1)return {kind:"ambiguous"};
     const cleaned=String(question).normalize("NFD").replace(/[\u0300-\u036f]/g,"")
       .toLowerCase().replace(/[?!;:]+/g," ").replace(/\s+/g," ").trim();
-    const percentageName=cleaned.match(/(?:\d{1,3}(?:[.,]\d)?\s*(?:%|por cento))\s+(?:de|da|do)\s+(?:meu|minha|o|a|um|uma)?\s*(?:reservatorio\s+(?:de|da|do)\s+)?([\p{L}\p{N}][\p{L}\p{N} ._()/-]{0,60})/u);
+    const percentageName=cleaned.match(/(?:\d{1,3}(?:[.,]\d)?\s*(?:%|por cento))\s+(?:de|da|do)\s+(?:(?:meu|minha|o|a|um|uma)\s+)?(?:reservatorio\s+(?:de|da|do)\s+)?([\p{L}\p{N}][\p{L}\p{N} ._()/-]{0,60})/u);
     const reservoirName=cleaned.match(/\breservatorio\s+(?:de|da|do)\s+([\p{L}\p{N}][\p{L}\p{N} ._()/-]{0,60})/u);
     const afterDe=cleaned.match(/\b(?:quanto|quanta|saldo|nivel|porcentagem|percentual|resta|tenho)\b.{0,40}?\b(?:de|da|do)\s+([\p{L}\p{N}][\p{L}\p{N} ._()/-]{0,60})/u);
     const afterTem=cleaned.match(/\b(?:tem|tenho)\s+(?:algum\s+|um\s+|uma\s+)?(?:reservatorio\s+(?:de|da|do)\s+)?([\p{L}][\p{L}\p{N} ._()/-]{0,60})/u);
