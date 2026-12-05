@@ -34,6 +34,21 @@ window.NexusRPReservoirsUpgrade=function(rp,views){
   const itemById=id=>S.reservoirs.find(r=>r.id===id);
   const folded=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
     .toLowerCase();
+  const nameBoundary=/[\\p{L}\\p{N}]/u;
+  function mentionsName(text,name){
+    const phrase=folded(text),query=folded(name);
+    if(!query)return false;
+    let pos=phrase.indexOf(query);
+    while(pos>=0){
+      const before=pos===0?"":phrase[pos-1];
+      const after=phrase[pos+query.length]||"";
+      if((!before||!nameBoundary.test(before))&&(!after||!nameBoundary.test(after)))
+        return true;
+      pos=phrase.indexOf(query,pos+1);
+    }
+    return false;
+  }
+
 
   // Voice commands change only fictional resource balances. AI narrates, never calculates.
   function voiceIntent(question){
@@ -44,10 +59,7 @@ window.NexusRPReservoirsUpgrade=function(rp,views){
     const listing=/\b(?:quais|quantos|lista|liste|listar|mostra|mostre|mostrar|todos|disponiveis)\b/u.test(phrase)&&hasReservoirWord;
     const signal=/\b(?:quanto|quanta|quantidade|saldo|nivel|porcentagem|percentual|resta|restante|disponivel|acabou|esgotou|vazio|vazia|tenho|tem|possuo|status|situacao|verifique|verificar)\b/u.test(phrase)||
       /\b(?:como estao|o que ha)\b/u.test(phrase);
-    const matches=S.reservoirs.filter(r=>{
-      const term=folded(r.name).replace(/[.*+?^$()|[\]{}\\]/g,"\\  const reservoirFromOrder=(order,chosen)=>{");
-      return new RegExp("(^|[^\\p{L}\\p{N}])"+term+"(?=$|[^\\p{L}\\p{N}])","u").test(phrase);
-    });
+    const matches=S.reservoirs.filter(r=>mentionsName(phrase,r.name));
     const namedStatus=/\b(?:quanto|quanta|saldo|nivel|porcentagem|percentual|resta)\b.{0,35}\b(?:de|da|do)\s+[\p{L}]/u.test(phrase);
     const query=signal&&(hasReservoirWord||matches.length>0||namedStatus);
     if(!apply&&!refill&&!listing&&!query)return null;
@@ -88,10 +100,7 @@ window.NexusRPReservoirsUpgrade=function(rp,views){
     fixState();
     const phrase=folded(question);
     if(!/\breservatori\w*\b|\breservas?\b|\bestoques?\b/u.test(phrase)&&
-       !S.reservoirs.some(r=>{
-         const term=folded(r.name).replace(/[.*+?^$()|[\]{}\\]/g,"\\  const reservoirFromOrder=(order,chosen)=>{");
-         return new RegExp("(^|[^\\p{L}\\p{N}])"+term+"(?=$|[^\\p{L}\\p{N}])","u").test(phrase);
-       }))return [];
+       !S.reservoirs.some(r=>mentionsName(phrase,r.name)))return [];
     return S.reservoirs.slice(0,12).map(r=>({name:r.name,level:r.level}));
   };
   const reservoirFromOrder=(order,chosen)=>{
