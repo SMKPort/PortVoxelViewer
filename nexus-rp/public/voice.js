@@ -68,7 +68,7 @@ window.NexusRPVoiceUpgrade=function(rp,views){
         '<textarea name="transcript" maxlength="500" rows="2" placeholder="Pode falar de qualquer assunto ou continuar a conversa..." required></textarea></label>'+
         '<div class="buttons"><button class="btn alt" type="submit">ENVIAR PARA O NEXUS</button></div></form>'+
         '<div class="divider"></div><div class="voice-history" id="voiceHistory">'+(recent||'<p class="hint">Sua conversa aparecerá aqui.</p>')+'</div>'+
-        ''<p class="hint">Pedidos de aplicação, consulta de saldos e avisos de falta de recursos são interpretados pela Voz do Nexus. Os níveis são guardados na aba Reservatórios Arcanos deste navegador.</p>'+
+        '<p class="hint">Pedidos de aplicação, consulta de saldos e avisos de falta de recursos são interpretados pela Voz do Nexus. Os níveis são guardados na aba Reservatórios Arcanos deste navegador.</p>'+
         '<p class="hint">Destino das respostas Gemini: <strong>'+E(channel)+
         '</strong>. Prefixo '+E(prefixStyle)+'[Nexus Aterna] e mensagem &amp;r'+E(bodyStyle)+
         '. Configurável em Configurações. Requer mod pareado e /nexusclient chat on. A IA não executa comandos do Minecraft por voz.</p></section></div>';
