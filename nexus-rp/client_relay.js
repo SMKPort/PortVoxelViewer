@@ -6,6 +6,7 @@ const {askGemini,aiStatus}=require("./ai_conversation.js");
 const {synthesizeSpeech}=require("./speech_synthesis.js");
 const {askPrivate}=require("./private_conversation.js");
 const {route:chatRoute}=require("./chat_channel.js");
+const {inventory:checkedSpells,matchingSpell}=require("./spell_voice_policy.js");
 const {validate:validateReservoir,question:reservoirQuestion,checkedInventory}=require("./reservoir_rules.js");
 const {notes:checkedNotes,affinities:checkedAffinities}=require("./memory_context.js");
 const {analyzeVision,validate:validateVision}=require("./vision_analysis.js");
@@ -14,6 +15,7 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
   let pair=null,session=null,eventId=0,mind=null,monitor=null,alertsState=null,hearingState=null;
   let ttsBusy=false,lastTtsAt=0,privateBusy=false,lastPrivateAt=0;
   let visionBusy=false,lastVisionAt=0,visionDay=0,visionCount=0;
+  let spellsState=null;
   const jobs=new Map(),events=[],memoryWaiters=new Map();
   const err=(res,code,message)=>{send(res,code,{ok:false,error:message});return true;};
   const hash=s=>crypto.createHash("sha256").update(String(s||"")).digest("hex");
@@ -145,9 +147,9 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
       return true;
     }
     cleanup();
-    if(["/api/client/pair/new","/api/client/pair/exchange","/api/client/chat","/api/client/chat/settings","/api/client/reservoir/apply","/api/client/voice","/api/client/action","/api/client/monitor/settings","/api/client/alerts/settings","/api/client/hearing/settings","/api/client/hearing/fact","/api/client/mind/settings","/api/client/arcane/settings"].includes(route)&&!limit(req))return err(res,429,"Limite de requisições. Reduza a frequência.");
-    const userPaths=new Set(["/api/client/pair/new","/api/client/status","/api/client/events","/api/client/chat","/api/client/chat/settings","/api/client/reservoir/apply","/api/client/voice","/api/client/ai/status","/api/client/action","/api/client/job","/api/client/monitor/settings","/api/client/alerts","/api/client/alerts/settings","/api/client/hearing","/api/client/hearing/settings","/api/client/hearing/fact","/api/client/mind/settings","/api/client/arcane","/api/client/arcane/settings"]);
-    const clientPaths=new Set(["/api/client/pair/exchange","/api/client/poll","/api/client/telemetry","/api/client/mind","/api/client/ack","/api/client/monitor/state","/api/client/alerts/state","/api/client/hearing/transcribe","/api/client/hearing/state","/api/client/hearing/reply","/api/client/tts","/api/client/arcane/state","/api/client/private/reply","/api/client/vision/analyze"]);
+    if(["/api/client/pair/new","/api/client/pair/exchange","/api/client/chat","/api/client/chat/settings","/api/client/reservoir/apply","/api/client/spell/cast","/api/client/voice","/api/client/action","/api/client/monitor/settings","/api/client/alerts/settings","/api/client/hearing/settings","/api/client/hearing/fact","/api/client/mind/settings","/api/client/arcane/settings"].includes(route)&&!limit(req))return err(res,429,"Limite de requisições. Reduza a frequência.");
+    const userPaths=new Set(["/api/client/pair/new","/api/client/status","/api/client/events","/api/client/chat","/api/client/chat/settings","/api/client/reservoir/apply","/api/client/spell/cast","/api/client/spells","/api/client/voice","/api/client/ai/status","/api/client/action","/api/client/job","/api/client/monitor/settings","/api/client/alerts","/api/client/alerts/settings","/api/client/hearing","/api/client/hearing/settings","/api/client/hearing/fact","/api/client/mind/settings","/api/client/arcane","/api/client/arcane/settings"]);
+    const clientPaths=new Set(["/api/client/pair/exchange","/api/client/poll","/api/client/telemetry","/api/client/spells/state","/api/client/mind","/api/client/ack","/api/client/monitor/state","/api/client/alerts/state","/api/client/hearing/transcribe","/api/client/hearing/state","/api/client/hearing/reply","/api/client/tts","/api/client/arcane/state","/api/client/private/reply","/api/client/vision/analyze"]);
     if(!userPaths.has(route)&&!clientPaths.has(route))return err(res,404,"Rota desconhecida.");
     if(userPaths.has(route)&&!guardUser(req,res))return true;
     if(route==="/api/client/pair/new"&&req.method==="POST"){
@@ -163,10 +165,33 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
         const player=String(data.player||"").slice(0,16);
         session={tokenHash:hash(token),player:/^[A-Za-z0-9_]{3,16}$/.test(player)?player:"",lastSeen:Date.now()};
         resolveMemoryWaiters();
-        jobs.clear();events.splice(0,events.length);eventId=0;mind=null;monitor=null;alertsState=null;hearingState=null;ttsBusy=false;lastTtsAt=0;privateBusy=false;lastPrivateAt=0;
+        jobs.clear();events.splice(0,events.length);eventId=0;mind=null;monitor=null;alertsState=null;hearingState=null;spellsState=null;ttsBusy=false;lastTtsAt=0;privateBusy=false;lastPrivateAt=0;
         visionBusy=false;lastVisionAt=0;visionDay=0;visionCount=0;
         send(res,200,{ok:true,token,player:session.player,ttl:"until-service-restart-or-repair"});return true;
       }catch(e){return err(res,400,String(e.message));}
+    }
+    if(route==="/api/client/spells"&&req.method==="GET"){
+      const ready=!!spellsState&&health().online&&Date.now()-spellsState.at<20000;
+      send(res,200,{ok:true,online:health().online,ready,
+        authorized:ready&&spellsState.authorized===true,
+        spells:ready?spellsState.spells:[]});
+      return true;
+    }
+    if(route==="/api/client/spell/cast"&&req.method==="POST"){
+      try{
+        if(!health().online)return err(res,503,"Minecraft offline. Conecte o Nexus Client.");
+        if(!spellsState||Date.now()-spellsState.at>20000)
+          return err(res,503,"Aguardando a lista de magias do Nexus Client atualizado.");
+        if(spellsState.authorized!==true)
+          return err(res,403,"Conjuração pelo site bloqueada. Execute /nexusclient voicebridge on no Minecraft.");
+        const data=await body(req,350);
+        if(typeof data.phrase!=="string"||data.phrase.length>110)
+          return err(res,422,"Frase de conjuração inválida.");
+        if(!matchingSpell(data.phrase,spellsState.spells))
+          return err(res,422,"Magia não reconhecida ou não equipada. Use o nome de uma magia equipada.");
+        send(res,200,enqueue("voice_cast",{phrase:data.phrase}));
+        return true;
+      }catch(e){return err(res,422,String(e.message));}
     }
     if(route==="/api/client/ai/status"&&req.method==="GET"){send(res,200,{ok:true,...getAIStatus()});return true;}
     if(route==="/api/client/status"&&req.method==="GET"){send(res,200,{ok:true,...health()});return true;}
@@ -374,6 +399,16 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
     }
     if(!guardClient(req,res))return true;
     session.lastSeen=Date.now();
+    if(route==="/api/client/spells/state"&&req.method==="POST"){
+      try{
+        const data=await body(req,16000);
+        if(typeof data.authorized!=="boolean")return err(res,422,"Permissão de conjuração inválida.");
+        const spells=checkedSpells(data.spells);
+        spellsState={spells,authorized:data.authorized,at:Date.now()};
+        send(res,200,{ok:true,count:spells.length});
+        return true;
+      }catch(e){return err(res,422,String(e.message));}
+    }
     if(route==="/api/client/poll"&&req.method==="GET"){
       const ready=[];
       for(const j of jobs.values()){

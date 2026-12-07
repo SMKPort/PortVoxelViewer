@@ -23,6 +23,7 @@ window.NexusRPVoiceUpgrade=function(rp,views){
   let lastTranscript="",lastReply="",lastError="",lastInterim="",restartTimer=0;
   let lastMemoryContext="";
   let lastHandled="",lastHandledAt=0,aiInfo=null,pending=[];
+  let spellInfo=null,spellFetchAt=0,spellError="";
   const button=(id,label,style)=>'<button type="button" class="btn '+style+'" data-voice="'+id+'">'+label+'</button>';
   function store(){
     try{
@@ -57,6 +58,21 @@ window.NexusRPVoiceUpgrade=function(rp,views){
         '<p class="hint">Envia apenas até seis lembranças relevantes por pergunta. Não armazena o arquivo completo de memórias na Render.</p>'+
         '<div class="voice-ai-state" id="voiceAIStatus"><strong>'+status+'</strong><small>'+(aiInfo?.model?E(aiInfo.model):"Gemini via Render")+'</small></div>'+
         '<div class="buttons">'+button("check","VERIFICAR IA","ghost")+button("clear","LIMPAR CONVERSA","ghost")+'</div>'+
+        '<div class="divider"></div>'+
+        '<h3>CONJURAÇÃO DIRETO PELO SITE</h3>'+
+        '<p class="hint">Diga "Nexus, Divine Smite" ou "Nexus, lance cura". '+
+        'O site encaminha a ordem ao mod, que verifica a magia equipada e usa o QuickCast do Iron\'s Spells. '+
+        'Não precisa ligar o microfone offline VoiceCast nem usar Gemini. '+
+        'Autorize cada sessão no jogo com <code>/nexusclient voicebridge on</code>.</p>'+
+        '<div class="buttons">'+button("spells","VER MAGIAS EQUIPADAS","ghost")+'</div>'+
+        (spellError?'<p class="hint voice-error">'+E(spellError)+'</p>':"")+
+        (spellInfo?'<div class="notice"><strong>MOD: '+(spellInfo.online?"ONLINE":"OFFLINE")+
+          ' | CONJURAÇÃO: '+(spellInfo.authorized?"AUTORIZADA":"DESATIVADA")+'</strong><p>'+
+          (spellInfo.ready?
+            (spellInfo.spells.length?spellInfo.spells.slice(0,12).map(s=>E(s.names[0]||s.id)).join(", "):
+              "Nenhuma magia equipada identificada.")+
+            : "Aguardando Nexus Client atualizado (versão 4.0.0-alpha.7 ou posterior).")+
+          '</p></div>':"")+
         (!capable?'<div class="notice">Reconhecimento de voz não disponível neste navegador. Use Chrome ou Edge com microfone habilitado, ou o campo de texto ao lado.</div>':'')+
         '<p class="hint">Ative o microfone e diga “Nexus, injete 15% de adrenalina” ou “Nexus, quanto de adrenalina resta?”. O Nexus consultará os reservatórios cadastrados nesta mesma sessão. Depois converse naturalmente. O navegador precisa permanecer ativo e pode enviar o áudio ao serviço de reconhecimento próprio. Sua transcrição é encaminhada ao Gemini para responder.</p></section>'+
       '<section class="card voice-card"><div class="card-header"><h2>DIÁLOGO</h2></div>'+
@@ -131,6 +147,55 @@ window.NexusRPVoiceUpgrade=function(rp,views){
     }catch(error){lastError=String(error.message||error);}
     update();
   }
+  const spellNormalize=text=>String(text||"").normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ")
+    .trim().replace(/\s+/g," ");
+  async function inspectSpells(force=false){
+    if(!force&&spellInfo&&Date.now()-spellFetchAt<3000)return spellInfo;
+    const key=rp.getAccess?.();
+    if(!key)throw Error("Configure a chave HTTPS do Nexus antes de conjurar.");
+    const response=await fetch("/api/client/spells",{
+      headers:{"X-Nexus-Key":key,"Accept":"application/json"},
+      cache:"no-store",signal:AbortSignal.timeout(11000)
+    });
+    const data=await response.json();
+    if(!response.ok)throw Error(data.error||"Não foi possível consultar as magias.");
+    spellInfo=data;spellFetchAt=Date.now();
+    return spellInfo;
+  }
+  async function handleSpellTurn(turn){
+    const original=String(turn.raw||"").trim();
+    const clean=spellNormalize(original);
+    if(!/^(nexus|nexo|nexos)\s+/.test(clean))return null;
+    const explicit=/^(nexus|nexo|nexos)\s+(?:execute|executa|cast|casta|castar|conjure|conjura|conjurar|lancar|lance)\s+/.test(clean);
+    const data=await inspectSpells();
+    const verbs=["","execute ","execute o ","execute a ","executa ","executa o ",
+      "cast ","casta ","castar ","conjure ","conjura ","conjurar ","lancar ","lance "];
+    const wakes=["nexus","nexo","nexos"];
+    let found=null,conflicted=false;
+    for(const item of data.spells||[]){
+      for(const name of item.names||[]){
+        const alias=spellNormalize(name);
+        if(wakes.some(w=>verbs.some(v=>clean===w+" "+v+alias))){
+          if(found&&(found.id!==item.id||found.slot!==item.slot))conflicted=true;
+          found=item;break;
+        }
+      }
+    }
+    if(!found&&!explicit)return null;
+    if(conflicted)throw Error("Magia ambígua. Equipe apenas uma magia com esse nome.");
+    if(!found)throw Error("Magia não reconhecida ou não equipada. Confira a lista de magias no painel.");
+    if(!data.ready)throw Error("Atualize o Nexus Client para a versão com suporte à conjuração pelo site.");
+    if(!data.authorized)throw Error("Conjuração bloqueada no mod. Use /nexusclient voicebridge on.");
+    const result=await rp.clientQueue("/spell/cast",{phrase:original});
+    const reply=String(result.response||"Pedido de conjuração enviado ao Minecraft.");
+    lastReply=reply;lastMemoryContext="Magia validada no cliente. Mana e cooldown: autoridade do servidor.";
+    history.push({role:"user",text:turn.question.slice(0,500)},
+      {role:"model",text:reply.slice(0,450)});
+    history=history.slice(-24);store();
+    rp.log("Voz do Nexus solicitou a conjuração de "+found.id+".","VOZ");
+    return {handled:true,reply,spell:found.id};
+  }
   async function sendTurn(turn){
     if(rp.state.config.connectionMode!=="client")throw Error("Ative o modo NEXUS CLIENT nas Configurações.");
     if(!rp.clientQueue)throw Error("Módulo Nexus Client indisponível.");
@@ -151,6 +216,10 @@ window.NexusRPVoiceUpgrade=function(rp,views){
       rp.log("Voz do Nexus: consulta aos reservatórios realizada.","VOZ");
       return resource;
     }
+    // Spellcasting uses the same equipped-spell grammar as the offline VoiceCast,
+    // but no Vosk or Gemini. Unknown conversation continues to the normal IA.
+    const spell=await handleSpellTurn(turn);
+    if(spell?.handled)return spell;
     const affinities=rp.state.config.shareAffinitiesAI===true&&
       typeof window.NexusRPAffinitySelect==="function"?
       window.NexusRPAffinitySelect(turn.question,rp.state.affinities||[],6):[];
@@ -259,6 +328,8 @@ window.NexusRPVoiceUpgrade=function(rp,views){
     if(action==="start")start();
     if(action==="stop")stop();
     if(action==="check")checkAI();
+    if(action==="spells")inspectSpells(true).then(()=>{spellError="";rp.rerender();})
+      .catch(err=>{spellError=String(err.message||err);rp.rerender();});
     if(action==="clear"){
       history=[];pending=[];lastReply="";lastTranscript="";
       conversationUntil=0;waitingUntil=0;store();update();toast("Histórico de diálogo apagado deste navegador.");
