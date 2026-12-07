@@ -70,8 +70,8 @@ window.NexusRPVoiceUpgrade=function(rp,views){
           ' | CONJURAÇÃO: '+(spellInfo.authorized?"AUTORIZADA":"DESATIVADA")+'</strong><p>'+
           (spellInfo.ready?
             (spellInfo.spells.length?spellInfo.spells.slice(0,12).map(s=>E(s.names[0]||s.id)).join(", "):
-              "Nenhuma magia equipada identificada.")+
-            : "Aguardando Nexus Client atualizado (versão 4.0.0-alpha.7 ou posterior).")+
+              "Nenhuma magia equipada identificada.")
+            : "Aguardando Nexus Client atualizado (versão 4.0.0-alpha.8 ou posterior).")+
           '</p></div>':"")+
         (!capable?'<div class="notice">Reconhecimento de voz não disponível neste navegador. Use Chrome ou Edge com microfone habilitado, ou o campo de texto ao lado.</div>':'')+
         '<p class="hint">Ative o microfone e diga “Nexus, injete 15% de adrenalina” ou “Nexus, quanto de adrenalina resta?”. O Nexus consultará os reservatórios cadastrados nesta mesma sessão. Depois converse naturalmente. O navegador precisa permanecer ativo e pode enviar o áudio ao serviço de reconhecimento próprio. Sua transcrição é encaminhada ao Gemini para responder.</p></section>'+
