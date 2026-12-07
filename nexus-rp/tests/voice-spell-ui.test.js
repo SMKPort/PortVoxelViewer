@@ -1,86 +1,66 @@
 "use strict";
-const test=require("node:test");
-const assert=require("node:assert/strict");
-const vm=require("node:vm");
-const fs=require("node:fs");
-const path=require("node:path");
-
+const test=require("node:test"),assert=require("node:assert/strict");
+const vm=require("node:vm"),fs=require("node:fs"),path=require("node:path");
 const script=fs.readFileSync(path.join(__dirname,"../public/voice.js"),"utf8");
-const inventory={ok:true,ready:true,online:true,authorized:true,spells:[
-  {id:"irons_spellbooks:divine_smite",slot:2,names:["divine smite","julgamento divino"]},
-  {id:"irons_spellbooks:heal",slot:1,names:["heal","cura"]}
-]};
-function boot(overrides={}){
- const requests=[],log=[],toasts=[],listeners=new Map();
- let stock={...inventory,...overrides};
+function boot(){
+ const requests=[],queries=[],toasts=[],listeners=new Map();
+ let rendered=0;
  const root={addEventListener:(event,fn)=>{
    if(!listeners.has(event))listeners.set(event,[]);
    listeners.get(event).push(fn);
  }};
- const window={addEventListener(){}};
- const document={querySelector:s=>s==="#content"?root:null};
+ const window={addEventListener(){}},document={querySelector:s=>s==="#content"?root:null};
  const localStorage={getItem:()=>null,setItem(){},removeItem(){}};
  const fakeFetch=async url=>{
-   assert.equal(url,"/api/client/spells");
-   return {ok:true,json:async()=>stock};
+   queries.push(url);
+   assert.equal(url,"/api/client/telemetry/context");
+   return {ok:true,json:async()=>({ok:true,online:true,ready:true,
+     snapshot:{player:{health:18,maxHealth:40},
+       magic:{mana:50,maxMana:100},world:{dimension:"minecraft:overworld"}}})};
  };
- const context=vm.createContext({window,document,localStorage,fetch:fakeFetch,
-   AbortSignal,Date,Math,console,setTimeout,clearTimeout});
- vm.runInContext(script,context,{filename:"voice.js"});
- const rp={
-   state:{config:{connectionMode:"client",chatChannel:"local"},affinities:[]},
-   getAccess:()=>"test-secret",save(){},log:(text,kind)=>log.push({text,kind}),
-   escape:s=>String(s),toast:s=>toasts.push(s),
-   rerender(){},clientQueue:async(route,data)=>{
+ const ctx=vm.createContext({window,document,localStorage,fetch:fakeFetch,AbortSignal,
+   Date,Math,console,setTimeout,clearTimeout});
+ vm.runInContext(script,ctx,{filename:"voice.js"});
+ const rp={state:{config:{connectionMode:"client",chatChannel:"local"},affinities:[]},
+   getAccess:()=>"test-secret",save(){},log(){},escape:x=>String(x),
+   toast:x=>toasts.push(x),rerender(){rendered++;},
+   clientQueue:async(route,data)=>{
      requests.push({route,data});
-     if(route==="/spell/cast")
-       return {ok:true,response:"Conjuração solicitada via Voz do Nexus."};
-     if(route==="/voice")
-       return {ok:true,reply:"Acompanhando, Port.",model:"Gemini"};
-     throw Error("Unexpected route "+route);
-   }
- };
- const views=context.window.NexusRPVoiceUpgrade(rp,{});
+     if(route==="/voice")return{ok:true,reply:"Acompanhando seu estado, Port.",model:"Gemini"};
+     throw Error("Only conversational requests should reach the backend");
+   }};
+ const views=ctx.window.NexusRPVoiceUpgrade(rp,{});
  const ask=async phrase=>{
-   const input={value:phrase};
-   const target={id:"voiceTestForm",querySelector:()=>input};
-   for(const fn of listeners.get("submit")||[])
-     fn({target,preventDefault(){}});
+   const input={value:phrase},target={id:"voiceTestForm",querySelector:()=>input};
+   for(const fn of listeners.get("submit")||[])fn({target,preventDefault(){}});
    for(let i=0;i<8;i++)await new Promise(resolve=>setImmediate(resolve));
  };
- return {ask,requests,toasts,log,views,stock:set=>{stock=set;}};
+ const press=async action=>{
+   const target={closest:()=>({dataset:{voice:action}})};
+   for(const fn of listeners.get("click")||[])fn({target});
+   for(let i=0;i<8;i++)await new Promise(resolve=>setImmediate(resolve));
+ };
+ return {ask,press,requests,queries,toasts,views,rendered:()=>rendered};
 }
-test("Voz do Nexus passes equipped spells to client QuickCast, never Gemini",async()=>{
- const app=boot();
- assert.match(app.views.voz(),/CONJURAÇÃO DIRETO PELO SITE/);
- assert.match(app.views.voz(),/voicebridge on/);
+test("Voice tab now explains AI telemetry and no longer offers web spellcasting",async()=>{
+ const app=boot(),html=app.views.voz();
+ assert.match(html,/VERIFICAR TELEMETRIA/);
+ assert.match(html,/telemetry ai on/);
+ assert.doesNotMatch(html,/CONJURAÇÃO DIRETO PELO SITE|VER MAGIAS EQUIPADAS/);
  await app.ask("Nexus, Divine Smite");
- assert.equal(app.requests.length,1);
- assert.equal(app.requests[0].route,"/spell/cast");
- assert.equal(app.requests[0].data.phrase,"Nexus, Divine Smite");
- await app.ask("Nexus, lance cura");
- assert.equal(app.requests.at(-1).route,"/spell/cast");
-});
-test("Unknown, unrecognised or ambiguous phrase never sends remote cast",async()=>{
- const app=boot();
- await app.ask("Nexus, como você está?");
  assert.equal(app.requests.at(-1).route,"/voice");
- const before=app.requests.length;
- await app.ask("Nexus, lance uma magia inexistente");
- assert.equal(app.requests.length,before);
- assert.match(app.toasts.at(-1),/não reconhecida ou não equipada/i);
-});
-test("Explicit mod consent blocks spellcast but not free conversation",async()=>{
- const app=boot({authorized:false});
- await app.ask("Nexus, Divine Smite");
- assert.equal(app.requests.length,0);
- assert.match(app.toasts.at(-1),/voicebridge on/);
- await app.ask("Nexus, conte uma história");
+ assert.ok(app.requests.every(x=>x.route!=="/spell/cast"));
+ await app.ask("Nexus, me diga minha mana");
  assert.equal(app.requests.at(-1).route,"/voice");
 });
-test("Unpaired or old client cannot cast; site doesn't guess spell slots",async()=>{
- const app=boot({ready:false,spells:[]});
- await app.ask("Nexus, lance cura");
+test("Owner can inspect read-only telemetry without sending a Gemini request",async()=>{
+ const app=boot();
+ await app.press("telemetry");
+ assert.equal(app.queries.at(-1),"/api/client/telemetry/context");
  assert.equal(app.requests.length,0);
- assert.match(app.toasts.at(-1),/não reconhecida ou não equipada/i);
+ assert.ok(app.rendered()>0);
+ const html=app.views.voz();
+ assert.match(html,/TELEMETRIA: DISPONÍVEL/);
+ assert.match(html,/Vida 18 \/ 40/);
+ assert.match(html,/Mana 50 \/ 100/);
 });

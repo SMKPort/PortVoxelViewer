@@ -10,12 +10,13 @@ const {inventory:checkedSpells,matchingSpell}=require("./spell_voice_policy.js")
 const {validate:validateReservoir,question:reservoirQuestion,checkedInventory}=require("./reservoir_rules.js");
 const {notes:checkedNotes,affinities:checkedAffinities}=require("./memory_context.js");
 const {analyzeVision,validate:validateVision}=require("./vision_analysis.js");
+const {validate:checkAITelemetry}=require("./telemetry_context.js");
 const JOB_MAX_AGE=120000;
 function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=aiStatus,synthesize=synthesizeSpeech,privateReply=askPrivate,visionReply=analyzeVision}){
   let pair=null,session=null,eventId=0,mind=null,monitor=null,alertsState=null,hearingState=null;
   let ttsBusy=false,lastTtsAt=0,privateBusy=false,lastPrivateAt=0;
   let visionBusy=false,lastVisionAt=0,visionDay=0,visionCount=0;
-  let spellsState=null;
+  let spellsState=null,aiTelemetry=null,aiTelemetryAt=0;
   const jobs=new Map(),events=[],memoryWaiters=new Map();
   const err=(res,code,message)=>{send(res,code,{ok:false,error:message});return true;};
   const hash=s=>crypto.createHash("sha256").update(String(s||"")).digest("hex");
@@ -152,8 +153,8 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
     }
     cleanup();
     if(["/api/client/pair/new","/api/client/pair/exchange","/api/client/chat","/api/client/chat/settings","/api/client/reservoir/apply","/api/client/spell/cast","/api/client/voice","/api/client/action","/api/client/monitor/settings","/api/client/alerts/settings","/api/client/hearing/settings","/api/client/hearing/fact","/api/client/mind/settings","/api/client/arcane/settings"].includes(route)&&!limit(req))return err(res,429,"Limite de requisições. Reduza a frequência.");
-    const userPaths=new Set(["/api/client/pair/new","/api/client/status","/api/client/events","/api/client/chat","/api/client/chat/settings","/api/client/reservoir/apply","/api/client/spell/cast","/api/client/spells","/api/client/voice","/api/client/ai/status","/api/client/action","/api/client/job","/api/client/monitor/settings","/api/client/alerts","/api/client/alerts/settings","/api/client/hearing","/api/client/hearing/settings","/api/client/hearing/fact","/api/client/mind/settings","/api/client/arcane","/api/client/arcane/settings"]);
-    const clientPaths=new Set(["/api/client/pair/exchange","/api/client/poll","/api/client/telemetry","/api/client/spells/state","/api/client/mind","/api/client/ack","/api/client/monitor/state","/api/client/alerts/state","/api/client/hearing/transcribe","/api/client/hearing/state","/api/client/hearing/reply","/api/client/tts","/api/client/arcane/state","/api/client/private/reply","/api/client/vision/analyze"]);
+    const userPaths=new Set(["/api/client/pair/new","/api/client/status","/api/client/events","/api/client/chat","/api/client/chat/settings","/api/client/reservoir/apply","/api/client/spell/cast","/api/client/spells","/api/client/telemetry/context","/api/client/voice","/api/client/ai/status","/api/client/action","/api/client/job","/api/client/monitor/settings","/api/client/alerts","/api/client/alerts/settings","/api/client/hearing","/api/client/hearing/settings","/api/client/hearing/fact","/api/client/mind/settings","/api/client/arcane","/api/client/arcane/settings"]);
+    const clientPaths=new Set(["/api/client/pair/exchange","/api/client/poll","/api/client/telemetry","/api/client/telemetry/snapshot","/api/client/spells/state","/api/client/mind","/api/client/ack","/api/client/monitor/state","/api/client/alerts/state","/api/client/hearing/transcribe","/api/client/hearing/state","/api/client/hearing/reply","/api/client/tts","/api/client/arcane/state","/api/client/private/reply","/api/client/vision/analyze"]);
     if(!userPaths.has(route)&&!clientPaths.has(route))return err(res,404,"Rota desconhecida.");
     if(userPaths.has(route)&&!guardUser(req,res))return true;
     if(route==="/api/client/pair/new"&&req.method==="POST"){
@@ -169,7 +170,7 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
         const player=String(data.player||"").slice(0,16);
         session={tokenHash:hash(token),player:/^[A-Za-z0-9_]{3,16}$/.test(player)?player:"",lastSeen:Date.now()};
         resolveMemoryWaiters();
-        jobs.clear();events.splice(0,events.length);eventId=0;mind=null;monitor=null;alertsState=null;hearingState=null;spellsState=null;ttsBusy=false;lastTtsAt=0;privateBusy=false;lastPrivateAt=0;
+        jobs.clear();events.splice(0,events.length);eventId=0;mind=null;monitor=null;alertsState=null;hearingState=null;spellsState=null;aiTelemetry=null;aiTelemetryAt=0;ttsBusy=false;lastTtsAt=0;privateBusy=false;lastPrivateAt=0;
         visionBusy=false;lastVisionAt=0;visionDay=0;visionCount=0;
         send(res,200,{ok:true,token,player:session.player,ttl:"until-service-restart-or-repair"});return true;
       }catch(e){return err(res,400,String(e.message));}
@@ -199,6 +200,12 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
     }
     if(route==="/api/client/ai/status"&&req.method==="GET"){send(res,200,{ok:true,...getAIStatus()});return true;}
     if(route==="/api/client/status"&&req.method==="GET"){send(res,200,{ok:true,...health()});return true;}
+    if(route==="/api/client/telemetry/context"&&req.method==="GET"){
+      const ready=health().online&&aiTelemetry!==null&&Date.now()-aiTelemetryAt<20000;
+      send(res,200,{ok:true,online:health().online,ready,
+        receivedAt:ready?new Date(aiTelemetryAt).toISOString():null,
+        snapshot:ready?aiTelemetry:null});return true;
+    }
     if(route==="/api/client/hearing"&&req.method==="GET"){
       send(res,200,{ok:true,...health(),state:hearingState,
         syncedAt:hearingState?.syncedAt||null});
@@ -301,9 +308,11 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
           checkedInventory(data.reservoirs).some(r=>
             question.toLocaleLowerCase("pt-BR").includes(r.name.toLocaleLowerCase("pt-BR")));
         const reservoirs=related?checkedInventory(data.reservoirs):[];
+        const telemetry=health().online&&aiTelemetry&&Date.now()-aiTelemetryAt<20000?
+          aiTelemetry:null;
         const generated=await askAI({
           question,history:data.history,online:true,player:session?.player||"",events,mind,
-          ownerMemories,affinities,reservoirs
+          ownerMemories,affinities,reservoirs,telemetry
         });
         const reply=String(generated?.text||"").trim();
         if(!reply)return err(res,502,"A IA não retornou uma resposta.");
@@ -403,6 +412,20 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
     }
     if(!guardClient(req,res))return true;
     session.lastSeen=Date.now();
+    if(route==="/api/client/telemetry/snapshot"&&req.method==="POST"){
+      try{
+        const data=await body(req,26000);
+        if(data.schema!==1)return err(res,422,"Versão de telemetria desconhecida.");
+        if(data.enabled===false){
+          aiTelemetry=null;aiTelemetryAt=0;
+          send(res,200,{ok:true,ready:false});return true;
+        }
+        aiTelemetry=checkAITelemetry(data);
+        aiTelemetryAt=Date.now();
+        send(res,200,{ok:true,ready:true});
+        return true;
+      }catch(e){return err(res,422,String(e.message));}
+    }
     if(route==="/api/client/spells/state"&&req.method==="POST"){
       try{
         const data=await body(req,16000);
@@ -542,7 +565,8 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
         lastPrivateAt=Date.now();
         const result=await privateReply({
           question:data.question,history:data.history,traits:t,stance:data.stance,
-          ownerMemories:notes
+          ownerMemories:notes,
+          telemetry:health().online&&aiTelemetry&&Date.now()-aiTelemetryAt<20000?aiTelemetry:null
         });
         send(res,200,{ok:true,reply:result.reply,model:result.model});return true;
       }catch(error){
