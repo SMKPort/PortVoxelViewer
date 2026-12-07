@@ -551,6 +551,51 @@ final class NexusVoiceCasting {
             lastDecision=lastOutcome;
         }
     }
+    /**
+     * Execute an explicit spell requested from the authenticated Nexus website.
+     * The browser never supplies spell slots, packets or game commands. Validate
+     * the phrase again against currently equipped spells on the client thread.
+     * Unlike the local microphone, this doesn't require Vosk or VoiceCast ON.
+     */
+    static String castFromPanel(String phrase){
+        if(!ClientConfig.allowWebCasting)
+            throw new IllegalStateException("Conjuração pelo site bloqueada. Use /nexusclient voicebridge on.");
+        if(ClientConfig.token.isBlank())
+            throw new IllegalStateException("Nexus Client sem pareamento HTTPS.");
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.player==null||mc.level==null||mc.getConnection()==null)
+            throw new IllegalStateException("Entre em um mundo antes de conjurar.");
+        if(mc.screen!=null)
+            throw new IllegalStateException("Feche os menus do Minecraft antes de conjurar.");
+        if(phrase==null||phrase.length()>110||phrase.isBlank())
+            throw new IllegalArgumentException("Frase de conjuração inválida.");
+        List<NexusVoiceGrammar.Spell> actual=equippedSpells(mc.player);
+        NexusVoiceGrammar.Command command=NexusVoiceGrammar.recognize(
+            phrase,NexusVoiceGrammar.phrases(actual));
+        if(command==null||command.cancel())
+            throw new IllegalArgumentException("Magia não reconhecida ou não equipada. Verifique /nexusclient voicecast spells.");
+        long now=System.currentTimeMillis();
+        if(now-lastDispatch<COMMAND_DELAY_MS)
+            throw new IllegalStateException("Intervalo mínimo entre conjurações: 1,5 segundos.");
+        if(clientIsCasting())
+            throw new IllegalStateException("Uma magia já está sendo conjurada.");
+        // The authoritative Minecraft server still validates spell cost and cooldown.
+        try{
+            Class<?> type=Class.forName(
+                "io.redspace.ironsspellbooks.network.casting.QuickCastPacket");
+            Object packet=type.getConstructor(int.class).newInstance(command.slot());
+            PacketDistributor.sendToServer((CustomPacketPayload)packet);
+            lastDispatch=now;lastAt=now;lastCommand=command.phrase();
+            lastOutcome="Conjuração solicitada via Voz do Nexus: "+command.spellId()+
+                " (mana e cooldown verificados pelo servidor).";
+            lastDecision=lastOutcome;
+            return lastOutcome;
+        }catch(ReflectiveOperationException|ClassCastException ex){
+            throw new IllegalStateException("Falha na integração com Iron's Spells: "+
+                ex.getClass().getSimpleName(),ex);
+        }
+    }
+
     static boolean clientIsCasting(){
         try{
             Class<?> data=Class.forName("io.redspace.ironsspellbooks.player.ClientMagicData");

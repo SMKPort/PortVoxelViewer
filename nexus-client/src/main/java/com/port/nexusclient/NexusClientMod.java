@@ -824,6 +824,29 @@ public class NexusClientMod {
                             }catch(Exception ex){notifyPlayer(ex.getMessage());}
                             return 1;
                         }))))
+            .then(Commands.literal("voicebridge")
+                .then(Commands.literal("status").executes(ctx->{
+                    notifyPlayer("Conjuração pela aba Voz do Nexus: "+
+                        (ClientConfig.allowWebCasting?"AUTORIZADA":"DESATIVADA")+
+                        ". Não depende do microfone offline VoiceCast.");
+                    return 1;
+                }))
+                .then(Commands.literal("on").executes(ctx->{
+                    if(ClientConfig.token.isBlank()){
+                        notifyPlayer("Pareie primeiro o mod pelo site: /nexusclient pair CODIGO.");
+                        return 0;
+                    }
+                    ClientConfig.allowWebCasting=true;
+                    notifyPlayer("Voz do Nexus autorizada a conjurar magias EQUIPADAS nesta sessão. "+
+                        "A fala é validada pelo cliente e mana/cooldown pelo servidor. "+
+                        "Revogue com /nexusclient voicebridge off.");
+                    return 1;
+                }))
+                .then(Commands.literal("off").executes(ctx->{
+                    ClientConfig.allowWebCasting=false;
+                    notifyPlayer("Conjuração pelo site bloqueada.");
+                    return 1;
+                })))
             .then(Commands.literal("voicecast")
                 .then(Commands.literal("microphone")
                     .executes(ctx->{

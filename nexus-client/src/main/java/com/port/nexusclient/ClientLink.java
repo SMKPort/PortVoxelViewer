@@ -16,6 +16,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
@@ -36,6 +37,7 @@ final class ClientLink {
     private static String previousPlayer = "";
     private static long lastChatAt;
     private static boolean invalidTokenNotice;
+    private static final LinkedHashSet<String> COMPLETED_WEB_CASTS=new LinkedHashSet<>();
 
     private ClientLink() {}
 
@@ -43,6 +45,7 @@ final class ClientLink {
         ticks=0;previousHealth=Float.NaN;previousEffects="";previousPlayer="";
         NexusMind.resetSession();COMBAT_ALERTS.reset();NexusHearing.resetSession();NexusPrivateMind.resetSession();
         invalidTokenNotice=false;POLLING.set(false);
+        COMPLETED_WEB_CASTS.clear();
     }
 
     static void resetTelemetryBaseline(){
@@ -51,6 +54,7 @@ final class ClientLink {
     static String status() {
         return (ClientConfig.token.isEmpty()?"SEM PAREAMENTO":"PAREADO")
             +" | Chat remoto: "+(ClientConfig.allowChat?"AUTORIZADO":"BLOQUEADO")
+            +" | Voz do site: "+(ClientConfig.allowWebCasting?"CONJURAÇÃO AUTORIZADA":"DESATIVADA")
             +" | Telemetria: "+(ClientConfig.allowTelemetry?"ATIVA":"DESATIVADA")
             +" | Consciência: "+(ClientConfig.allowMind?"ATIVA":"DESATIVADA")
             +" | Autonomia RP: "+(ClientConfig.allowAutonomy?"AUTORIZADA":"BLOQUEADA")
@@ -77,6 +81,7 @@ final class ClientLink {
             if(res!=null && res.has("token") && res.get("ok").getAsBoolean()){
                 ClientConfig.token=res.get("token").getAsString();
                 ClientConfig.allowChat=false;ClientConfig.allowTelemetry=false;
+                ClientConfig.allowWebCasting=false;
                 ClientConfig.allowGeminiMemory=false;
                 ClientConfig.save();reset();
                 NexusClientMod.notifyPlayer("Vinculado! Ative /nexusclient chat on e /nexusclient telemetry on se desejar.");
@@ -103,6 +108,7 @@ final class ClientLink {
         NexusPrivateMind.observe(mc.player);
         if(ClientConfig.token.isEmpty())return;
         if(ticks%180==0)sendAlertState();
+        if(ticks%180==0)sendEquippedSpells();
         if(ticks%120==0)sendHearingState();
         if(POLLING.compareAndSet(false,true)){
             get("/api/client/poll",true).thenAccept(reply -> {
@@ -266,6 +272,29 @@ final class ClientLink {
         post("/api/client/alerts/state",data,true).exceptionally(err -> null);
     }
 
+    /** Report only equipped spell names and slots to the paired site. No items,
+     * inventories, audio, microphone data or server commands are uploaded. */
+    private static void sendEquippedSpells(){
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.player==null||ClientConfig.token.isBlank())return;
+        JsonObject payload=new JsonObject();
+        payload.addProperty("authorized",ClientConfig.allowWebCasting);
+        JsonArray spells=new JsonArray();
+        for(NexusVoiceGrammar.Spell spell:NexusVoiceCasting.equippedSpells(mc.player)
+            .stream().limit(32).toList()){
+            JsonObject row=new JsonObject();
+            row.addProperty("id",spell.id());
+            row.addProperty("slot",spell.slot());
+            JsonArray names=new JsonArray();
+            for(String name:NexusVoiceGrammar.names(spell.id()).stream().limit(8).toList())
+                names.add(name);
+            row.add("names",names);
+            spells.add(row);
+        }
+        payload.add("spells",spells);
+        post("/api/client/spells/state",payload,true).exceptionally(ex -> null);
+    }
+
     private static void execute(JsonObject job){
         String id=job.get("id").getAsString(),kind=job.get("type").getAsString();
         JsonObject payload=job.getAsJsonObject("payload");
@@ -335,6 +364,17 @@ final class ClientLink {
                 Minecraft mc=Minecraft.getInstance();
                 if(mc.player==null)throw new IllegalStateException("Entre no mundo para configurar o monitor.");
                 output=NexusVitals.configure(payload,mc.player.getGameProfile().getName());
+                success=true;
+            }else if("voice_cast".equals(kind)){
+                if(COMPLETED_WEB_CASTS.contains(id)){
+                    output="Conjuração já solicitada; reenvio ignorado.";
+                }else{
+                    output=NexusVoiceCasting.castFromPanel(
+                        payload.get("phrase").getAsString());
+                    COMPLETED_WEB_CASTS.add(id);
+                    if(COMPLETED_WEB_CASTS.size()>96)
+                        COMPLETED_WEB_CASTS.remove(COMPLETED_WEB_CASTS.iterator().next());
+                }
                 success=true;
             }else if("action".equals(kind)){
                 output=action(payload.get("action").getAsString(),

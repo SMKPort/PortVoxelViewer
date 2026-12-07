@@ -54,7 +54,8 @@ final class NexusVoiceGrammar {
                     // The shortest invocation is simply "Nexus, Divine Smite".
                     // Old verbs are still accepted for backwards compatibility.
                     for(String instruction:List.of("","execute ","execute o ","execute a ",
-                        "executa ","executa o ","cast ","lancar ","lance ")){
+                        "executa ","executa o ","cast ","casta ","castar ",
+                        "conjure ","conjura ","conjurar ","lancar ","lance ")){
                         String phrase=normalize(wake+" "+instruction+name);
                         Spell previous=out.putIfAbsent(phrase,spell);
                         // Same-name spells in distinct slots are also ambiguous.

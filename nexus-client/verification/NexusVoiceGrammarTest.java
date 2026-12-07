@@ -39,6 +39,11 @@ public final class NexusVoiceGrammarTest {
             "Portuguese wake phrase and spaced English spell name");
         var healed=NexusVoiceGrammar.recognize("Nexus lançar Healing Circle",index);
         check(healed!=null&&healed.slot()==9,"Normalize Portuguese accents");
+        var throughSite=NexusVoiceGrammar.recognize("Nexus, conjure Divine Smite",index);
+        check(throughSite!=null&&throughSite.slot()==11,
+            "Voz do Nexus website and offline Vosk share the strict equipped grammar");
+        var caster=NexusVoiceGrammar.recognize("Nexus casta fire bolt",index);
+        check(caster!=null&&caster.slot()==7,"Portuguese castar is allowed explicitly");
         var fire=NexusVoiceGrammar.recognize("Nexus cast fire bolt",index);
         check(fire!=null&&fire.slot()==7,"Cast alias resolves from equipped spell id");
         check(NexusVoiceGrammar.recognize("Sunbeam",index)==null,

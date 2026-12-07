@@ -13,6 +13,8 @@ final class ClientConfig {
     static String url = "https://nexus-aterna-rp.onrender.com";
     static String token = "";
     static boolean allowChat = false;
+    // Session-scoped opt-in: never persisted or enabled by pairing or restarts.
+    static boolean allowWebCasting = false;
     static boolean allowTelemetry = false;
     static boolean allowMind = false;
     static boolean allowAutonomy = false;
