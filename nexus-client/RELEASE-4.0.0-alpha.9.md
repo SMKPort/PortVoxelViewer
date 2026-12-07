@@ -42,3 +42,5 @@ o reconhecimento de magias offline. A aba Voz do site foi ajustada para
 conversação/diagnóstico, sem encaminhar feitiços automaticamente para
 o Minecraft. Os comandos VoiceBridge de versões anteriores não são
 necessários para este recurso.
+
+Testes de integração: consentimento, revogação e build NeoForge 1.21.1 em CI.
