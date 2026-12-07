@@ -240,26 +240,6 @@ final class ClientLink {
             });
     }
 
-    static void askArcaneVision(String question,String jpegBase64,long requestId){
-        if(!NexusArcaneVision.enabled()||ClientConfig.token.isBlank())return;
-        JsonObject request=new JsonObject();
-        request.addProperty("consent",true);
-        request.addProperty("question",question);
-        request.addProperty("image",jpegBase64);
-        Minecraft mc=Minecraft.getInstance();
-        post("/api/client/vision/analyze",request,true,Duration.ofSeconds(36))
-            .thenAccept(response->mc.execute(()->{
-                if(response!=null&&response.has("ok")&&response.get("ok").getAsBoolean()&&
-                    response.has("reply"))
-                    NexusArcaneVision.answered(requestId,response.get("reply").getAsString());
-                else NexusArcaneVision.failed(requestId,errorText(response));
-            }))
-            .exceptionally(error->{
-                mc.execute(()->NexusArcaneVision.failed(requestId,"Serviço gratuito indisponível."));
-                return null;
-            });
-    }
-
     static void sendHearingState(){
         if(ClientConfig.token.isEmpty())return;
         post("/api/client/hearing/state",NexusHearing.snapshot(),true).exceptionally(err -> null);
@@ -274,6 +254,8 @@ final class ClientLink {
 
     /** Report only equipped spell names and slots to the paired site. No items,
      * inventories, audio, microphone data or server commands are uploaded. */
+    static void refreshSpellState(){sendEquippedSpells();}
+
     private static void sendEquippedSpells(){
         Minecraft mc=Minecraft.getInstance();
         if(mc.player==null||ClientConfig.token.isBlank())return;

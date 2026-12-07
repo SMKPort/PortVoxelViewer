@@ -118,6 +118,13 @@ jobs:
             nexus-client/src/main/java/com/port/nexusclient/NexusBlessingPolicy.java \
             nexus-client/verification/NexusBlessingPolicyTest.java
           java -ea -cp /tmp/nexus-blessing-tests com.port.nexusclient.NexusBlessingPolicyTest
+      - name: Test low mana protection, consent and cooldown
+        run: |
+          mkdir -p /tmp/nexus-automana-tests
+          javac -encoding UTF-8 -d /tmp/nexus-automana-tests \
+            nexus-client/src/main/java/com/port/nexusclient/NexusAutoManaPolicy.java \
+            nexus-client/verification/NexusAutoManaPolicyTest.java
+          java -ea -cp /tmp/nexus-automana-tests com.port.nexusclient.NexusAutoManaPolicyTest
       - name: Test explicit auto Heal policy
         run: |
           mkdir -p /tmp/nexus-autoheal-tests

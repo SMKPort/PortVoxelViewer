@@ -72,8 +72,7 @@ final class NexusAwakeningScreen extends Screen {
     @Override public boolean isPauseScreen(){return false;}
     @Override public void render(GuiGraphics g,int mx,int my,float partialTick){
         int x=left(),w=pane();
-        g.fill(x-5,6,x+w+5,height-6,0xEF0D0A14);
-        g.fill(x-5,6,x+w+5,9,GOLD);
+        NexusMenuTheme.frame(g,x-5,6,w+10,height-12);
         g.drawCenteredString(font,"NEXUS ATERNA 4.0 | O DESPERTAR",width/2,22,GOLD);
         g.drawString(font,"Análise contextual: local, sem IA externa obrigatória",
             x+7,46,MUTED,false);

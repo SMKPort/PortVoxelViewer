@@ -132,8 +132,7 @@ final class NexusMacroScreen extends Screen {
     @Override public boolean isPauseScreen(){return false;}
     @Override public void render(GuiGraphics g,int mx,int my,float partialTick){
         int x=left(),w=pane();
-        g.fill(x-5,6,x+w+5,height-6,0xEF0D0A14);
-        g.fill(x-5,6,x+w+5,9,GOLD);
+        NexusMenuTheme.frame(g,x-5,6,w+10,height-12);
         g.drawCenteredString(font,"NEXUS ATERNA | MACROS ARCANAS",width/2,20,GOLD);
         g.drawString(font,"Ativas: "+NexusCombatMacro.enabledCount()+"/"+
             NexusCombatMacro.entries().size()+" (limite 8)",x+7,77,WHITE,false);

@@ -16,7 +16,7 @@ final class NexusPermissionsScreen extends Screen {
     private enum Tab { GERAL, COMBATE, MEMORIAS }
     private record Entry(String id,String title){}
     private static final Entry[] GENERAL={
-        new Entry("chat","Chat /l"),new Entry("telemetry","Telemetria"),
+        new Entry("chat","Chat do Nexus"),new Entry("telemetry","Telemetria"),
         new Entry("mind","Nexus Mind"),new Entry("autonomy","Autonomia RP"),
         new Entry("private","Canal privado"),new Entry("privateProactive","Iniciativa privada"),
         new Entry("speaker","Voz local (TTS)")
@@ -38,7 +38,7 @@ final class NexusPermissionsScreen extends Screen {
     private String confirmationNick="";
     private long confirmUntil;
 
-    NexusPermissionsScreen(){this(Tab.GERAL,null,"Menu de permissões aberto.");}
+    NexusPermissionsScreen(){this(Tab.GERAL,null,"Permissões e atalhos do Nexus disponíveis.");}
     NexusPermissionsScreen(Screen parent){this(Tab.GERAL,parent,"Menu de permissões aberto.");}
     private NexusPermissionsScreen(Tab tab,Screen parent,String message){
         super(Component.literal("Nexus Aterna | Permissões"));
@@ -79,11 +79,6 @@ final class NexusPermissionsScreen extends Screen {
                 }).bounds(bx,by,half,20).build());
         }
 
-        if(tab==Tab.GERAL&&height>=300){
-            addRenderableWidget(Button.builder(Component.literal("§6VISÃO ARCANA | ANÁLISE DE IMAGENS"),
-                button->minecraft.setScreen(new NexusVisionPanel(this)))
-                .bounds(x+6,205,w-12,20).build());
-        }
         if(tab==Tab.MEMORIAS&&height>=275){
             int buttonY=height>=340?242:219;
             addRenderableWidget(Button.builder(Component.literal("§6GERENCIAR MEMÓRIAS DO PORT"),
@@ -104,6 +99,10 @@ final class NexusPermissionsScreen extends Screen {
                 addRenderableWidget(Button.builder(Component.literal("+ 5%"),
                     b->adjustHeal(5)).bounds(x+89,y,74,20).build());
             }
+            if(height>=235)
+                addRenderableWidget(Button.builder(Component.literal("§6CONFIGURAR MANA BAIXA"),
+                    b->minecraft.setScreen(new NexusAutoManaScreen(this)))
+                    .bounds(x+6,168,w-12,20).build());
             if(height>=270)
                 addRenderableWidget(Button.builder(Component.literal("§6EDITAR HUD DE COMBATE E MAGIA"),
                     b->minecraft.setScreen(new NexusHudEditorScreen(this)))
@@ -199,9 +198,9 @@ final class NexusPermissionsScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics,int mouseX,int mouseY,float partialTick){
         int x=left(),w=panelW(),footerY=height-34;
-        graphics.fill(x-5,8,x+w+5,height-8,0xEE100B10);
-        graphics.fill(x-5,8,x+w+5,11,0xFFE2B55C);
-        graphics.fill(x-5,38,x+w+5,39,0xFF6C2734);
+        NexusMenuTheme.frame(graphics,x-5,8,w+10,height-16);
+        NexusMenuTheme.section(graphics,x+3,72,w-6,
+            tab==Tab.GERAL?112:tab==Tab.COMBATE?61:84);
         graphics.drawCenteredString(font,"NEXUS ATERNA   |   CENTRAL DE PERMISSÕES",
             width/2,18,GOLD);
         graphics.drawString(font,shortText(NexusPermissionControls.summary(),w-12),
@@ -216,10 +215,6 @@ final class NexusPermissionsScreen extends Screen {
                 graphics.drawString(font,
                     "Gatilho da cura: "+NexusAutoHeal.threshold()+"% da vida máxima",
                     x+173,151,GOLD,false);
-            if(height>=270)
-                graphics.drawString(font,
-                    "Heal equipado obrigatório. Intervalo mínimo: 35 segundos.",
-                    x+8,177,MUTED,false);
             if(height>=420)
                 graphics.drawString(font,shortText(NexusAutoHeal.lastOutcome(),w-16),
                     x+8,310,WHITE,false);

@@ -67,7 +67,8 @@ final class NexusPermissions {
         NexusAutoHeal.setEnabled(false);
         NexusBlessing.setEnabled(false);
         NexusVoiceCasting.setEnabled(false);
-        NexusArcaneVision.setEnabled(false);
+        NexusAutoMana.setEnabled(false);
+        ClientConfig.allowWebCasting=false;
         // Reports remain private on disk when the owner opted in; no cloud uploads.
         NexusAwakening.protection(false);
         NexusAwakening.warnings(false);
@@ -101,6 +102,7 @@ final class NexusPermissions {
         NexusClientMod.notifyPlayer(NexusCombatMacro.status());
         NexusClientMod.notifyPlayer(NexusAwakening.status());
         NexusClientMod.notifyPlayer(NexusBlessing.summary());
+        NexusClientMod.notifyPlayer(NexusAutoMana.status());
         NexusClientMod.notifyPlayer("Cura automática: "+(NexusAutoHeal.enabled()?"ON":"OFF")+
             " | "+NexusAutoHeal.threshold()+"% | "+NexusAutoHeal.lastOutcome());
     }

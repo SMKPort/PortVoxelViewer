@@ -69,6 +69,9 @@ final class NexusAutoHeal {
     static synchronized int threshold(){load();return config.thresholdPercent;}
     static synchronized String lastOutcome(){load();return lastOutcome;}
     static synchronized int lastSlot(){return lastSlot;}
+    static synchronized boolean dispatchedRecently(long now,long gapMillis){
+        return lastAttemptAt>0&&now>=lastAttemptAt&&now-lastAttemptAt<gapMillis;
+    }
 
     static synchronized void setEnabled(boolean enabled){
         load();

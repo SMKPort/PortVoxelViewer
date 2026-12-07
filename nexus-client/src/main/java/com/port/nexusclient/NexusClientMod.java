@@ -31,8 +31,6 @@ public class NexusClientMod {
         "key.nexusclient.hud",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_F7,"key.categories.misc");
     private static final KeyMapping VOICE_CAST_KEY=new KeyMapping(
         "key.nexusclient.voicecast",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_F6,"key.categories.misc");
-    private static final KeyMapping VISION_KEY=new KeyMapping(
-        "key.nexusclient.vision",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_F9,"key.categories.misc");
     public NexusClientMod(IEventBus modBus) {
         modBus.addListener(this::onRegisterKeys);
         modBus.addListener(this::onRegisterHud);
@@ -50,7 +48,6 @@ public class NexusClientMod {
         event.register(PERMISSIONS_KEY);
         event.register(HUD_KEY);
         event.register(VOICE_CAST_KEY);
-        event.register(VISION_KEY);
     }
 
     private void onRegisterHud(RegisterGuiLayersEvent event){
@@ -74,7 +71,7 @@ public class NexusClientMod {
         NexusCombatMacro.tick();
         NexusBlessing.tick();
         NexusArcaneTravel.tick();
-        NexusArcaneVision.tick();
+        NexusAutoMana.tick();
         Minecraft mc=Minecraft.getInstance();
         while(PRIVATE_KEY.consumeClick()){
             if(mc.player!=null&&mc.screen==null)
@@ -82,7 +79,7 @@ public class NexusClientMod {
         }
         while(PERMISSIONS_KEY.consumeClick()){
             if(mc.player!=null&&mc.screen==null)
-                mc.setScreen(new NexusPermissionsScreen());
+                mc.setScreen(new NexusHubScreen(null));
         }
         while(HUD_KEY.consumeClick()){
             if(mc.player!=null&&mc.screen==null)
@@ -94,10 +91,6 @@ public class NexusClientMod {
                 notifyPlayer(NexusVoiceCasting.status());
             }
         }
-        while(VISION_KEY.consumeClick()){
-            if(mc.player!=null&&mc.screen==null)
-                mc.setScreen(new NexusVisionPanel(null));
-        }
     }
 
     private void registerCommands(RegisterClientCommandsEvent event) {
@@ -106,65 +99,9 @@ public class NexusClientMod {
                 notifyPlayer(ClientLink.status());
                 return 1;
             }))
-            .then(Commands.literal("vision")
-                .then(Commands.literal("menu").executes(ctx->{
-                    Minecraft mc=Minecraft.getInstance();
-                    if(mc.player!=null)mc.setScreen(new NexusVisionPanel(null));
-                    return 1;
-                }))
-                .then(Commands.literal("status").executes(ctx->{
-                    notifyPlayer(NexusArcaneVision.status());return 1;
-                }))
-                .then(Commands.literal("last").executes(ctx->{
-                    notifyPlayer("Última Visão Arcana: "+NexusArcaneVision.lastResult());return 1;
-                }))
-                .then(Commands.literal("on").executes(ctx->{
-                    try{
-                        NexusArcaneVision.setEnabled(true);
-                        notifyPlayer("Visão Arcana autorizada. F9 abre o painel; nada é capturado automaticamente.");
-                    }catch(Exception ex){notifyPlayer(ex.getMessage());}
-                    return 1;
-                }))
-                .then(Commands.literal("off").executes(ctx->{
-                    NexusArcaneVision.setEnabled(false);
-                    notifyPlayer("Visão Arcana desativada. Capturas pendentes canceladas.");return 1;
-                }))
-                .then(Commands.literal("focus")
-                    .then(Commands.literal("general").executes(ctx->{
-                        NexusArcaneVision.setFocus(NexusVisionModes.Focus.GERAL);
-                        notifyPlayer(NexusArcaneVision.status());return 1;
-                    }))
-                    .then(Commands.literal("structures").executes(ctx->{
-                        NexusArcaneVision.setFocus(NexusVisionModes.Focus.ESTRUTURAS);
-                        notifyPlayer(NexusArcaneVision.status());return 1;
-                    }))
-                    .then(Commands.literal("danger").executes(ctx->{
-                        NexusArcaneVision.setFocus(NexusVisionModes.Focus.PERIGOS);
-                        notifyPlayer(NexusArcaneVision.status());return 1;
-                    }))
-                    .then(Commands.literal("items").executes(ctx->{
-                        NexusArcaneVision.setFocus(NexusVisionModes.Focus.ITENS);
-                        notifyPlayer(NexusArcaneVision.status());return 1;
-                    })))
-                .then(Commands.literal("zoom")
-                    .then(Commands.literal("on").executes(ctx->{
-                        NexusArcaneVision.setCenterCrop(true);
-                        notifyPlayer("Visão Arcana: centro ampliado.");return 1;
-                    }))
-                    .then(Commands.literal("off").executes(ctx->{
-                        NexusArcaneVision.setCenterCrop(false);
-                        notifyPlayer("Visão Arcana: tela inteira.");return 1;
-                    })))
-                .then(Commands.literal("analyze").executes(ctx->{
-                    NexusArcaneVision.capture("");return 1;
-                }).then(Commands.argument("pergunta",StringArgumentType.greedyString())
-                    .executes(ctx->{
-                        NexusArcaneVision.capture(
-                            StringArgumentType.getString(ctx,"pergunta"));return 1;
-                    }))))
             .then(Commands.literal("menu").executes(context -> {
                 Minecraft mc=Minecraft.getInstance();
-                if(mc.player!=null)mc.setScreen(new NexusPermissionsScreen());
+                if(mc.player!=null)mc.setScreen(new NexusHubScreen(null));
                 return 1;
             }))
             .then(Commands.literal("permissions")
@@ -824,6 +761,21 @@ public class NexusClientMod {
                             }catch(Exception ex){notifyPlayer(ex.getMessage());}
                             return 1;
                         }))))
+            .then(Commands.literal("automana")
+                .then(Commands.literal("status").executes(ctx->{
+                    notifyPlayer(NexusAutoMana.status());return 1;
+                }))
+                .then(Commands.literal("menu").executes(ctx->{
+                    Minecraft mc=Minecraft.getInstance();
+                    if(mc.player!=null)mc.setScreen(new NexusAutoManaScreen(null));return 1;
+                }))
+                .then(Commands.literal("on").executes(ctx->{
+                    try{NexusAutoMana.setEnabled(true);notifyPlayer(NexusAutoMana.status());return 1;}
+                    catch(Exception ex){notifyPlayer(ex.getMessage());return 0;}
+                }))
+                .then(Commands.literal("off").executes(ctx->{
+                    NexusAutoMana.setEnabled(false);notifyPlayer(NexusAutoMana.status());return 1;
+                })))
             .then(Commands.literal("voicebridge")
                 .then(Commands.literal("status").executes(ctx->{
                     notifyPlayer("Conjuração pela aba Voz do Nexus: "+

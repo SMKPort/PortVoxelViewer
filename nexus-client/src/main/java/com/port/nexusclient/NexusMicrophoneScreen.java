@@ -80,8 +80,7 @@ final class NexusMicrophoneScreen extends Screen {
     @Override public boolean isPauseScreen(){return false;}
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
         int x=left(),w=panelWidth();
-        g.fill(x-5,8,x+w+5,height-8,0xED100C14);
-        g.fill(x-5,8,x+w+5,11,GOLD);
+        NexusMenuTheme.frame(g,x-5,8,w+10,height-16);
         g.drawCenteredString(font,"NEXUS ATERNA  |  MICROFONE DO VOICECAST",
             width/2,20,GOLD);
         g.drawString(font,"Selecionado: "+trim(NexusMicrophones.displayName(

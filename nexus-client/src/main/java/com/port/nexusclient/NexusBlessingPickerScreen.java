@@ -63,8 +63,7 @@ final class NexusBlessingPickerScreen extends Screen {
     @Override public boolean isPauseScreen(){return false;}
     @Override public void render(GuiGraphics g,int mx,int my,float partialTick){
         int x=left(),w=pane();
-        g.fill(x-5,6,x+w+5,height-6,0xF0140E15);
-        g.fill(x-5,6,x+w+5,9,0xFFE2B55C);
+        NexusMenuTheme.frame(g,x-5,6,w+10,height-12);
         g.drawCenteredString(font,"+ ADICIONAR MAGIA EQUIPADA",width/2,19,GOLD);
         g.drawString(font,"As magias novas precisam aprender o efeito antes de ativar.",
             x+7,46,MUTED,false);

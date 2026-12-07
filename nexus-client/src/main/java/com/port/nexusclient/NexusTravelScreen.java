@@ -85,8 +85,7 @@ final class NexusTravelScreen extends Screen {
     @Override public void onClose(){minecraft.setScreen(parent);}
     @Override public boolean isPauseScreen(){return false;}
     @Override public void render(GuiGraphics graphics,int mouseX,int mouseY,float partialTick){
-        graphics.fill(left()-5,8,left()+panelW()+5,height-8,0xF0140E15);
-        graphics.fill(left()-5,8,left()+panelW()+5,11,0xFFE2B55C);
+        NexusMenuTheme.frame(graphics,left()-5,8,panelW()+10,height-16);
         graphics.drawCenteredString(font,"NEXUS ATERNA | ARCANE TRAVEL",width/2,18,GOLD);
         graphics.drawCenteredString(font,"Waystones ativadas: "+knownCount+
             " | Só via menu autorizado do Waystones",width/2,35,MUTED);
