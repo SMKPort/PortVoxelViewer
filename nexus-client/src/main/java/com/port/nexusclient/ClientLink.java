@@ -240,6 +240,12 @@ final class ClientLink {
             });
     }
 
+    /** Legacy compatibility only. Nexus Vision cannot transmit screenshots. */
+    static void askArcaneVision(String question,String ignoredImage,long requestId){
+        NexusArcaneVision.failed(requestId,
+            "Nexus Vision foi removido. Envio de imagens desativado.");
+    }
+
     static void sendHearingState(){
         if(ClientConfig.token.isEmpty())return;
         post("/api/client/hearing/state",NexusHearing.snapshot(),true).exceptionally(err -> null);
