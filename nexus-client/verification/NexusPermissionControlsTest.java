@@ -11,6 +11,16 @@ public final class NexusPermissionControlsTest {
     public static void main(String[] args){
         expectedError(()->NexusPermissionControls.set("autonomy",true),
             "autonomy needs chat and mind");
+        expectedError(()->NexusPermissionControls.set("aiTelemetry",true),
+            "AI telemetry requires an active and paired telemetry stream");
+        NexusPermissionControls.set("telemetry",true);
+        expectedError(()->NexusPermissionControls.set("aiTelemetry",true),
+            "AI telemetry requires an authenticated client");
+        ClientConfig.token="fake-paired-session";
+        NexusPermissionControls.set("aiTelemetry",true);
+        check(ClientConfig.allowAITelemetry,"Owner can authorize telemetry for the IA");
+        NexusPermissionControls.set("telemetry",false);
+        check(!ClientConfig.allowAITelemetry,"Revoking telemetry revokes Gemini access");
         NexusPermissionControls.set("chat",true);
         NexusPermissionControls.set("mind",true);
         NexusPermissionControls.set("autonomy",true);
@@ -67,12 +77,13 @@ public final class NexusPermissionControlsTest {
     }
 }
 final class ClientConfig {
-    static boolean allowChat,allowTelemetry,allowMind,allowAutonomy;
+    static boolean allowChat,allowTelemetry,allowMind,allowAutonomy,allowAITelemetry;
     static String token="";
     static void save(){}
 }
 final class ClientLink {
     static void resetTelemetryBaseline(){}
+    static void refreshAITelemetry(){}
     static void sendHearingState(){}
 }
 final class NexusMind {static void resetSession(){}}

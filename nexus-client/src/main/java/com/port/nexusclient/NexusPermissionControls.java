@@ -12,6 +12,7 @@ final class NexusPermissionControls {
         return switch(id){
             case "chat" -> ClientConfig.allowChat;
             case "telemetry" -> ClientConfig.allowTelemetry;
+            case "aiTelemetry" -> ClientConfig.allowAITelemetry;
             case "mind" -> ClientConfig.allowMind;
             case "autonomy" -> ClientConfig.allowAutonomy;
             case "private" -> NexusPrivateMind.enabled();
@@ -40,8 +41,19 @@ final class NexusPermissionControls {
                 ClientConfig.save();
             }
             case "telemetry" -> {
-                ClientConfig.allowTelemetry=on;ClientConfig.save();
+                ClientConfig.allowTelemetry=on;
+                if(!on)ClientConfig.allowAITelemetry=false;
+                ClientConfig.save();
                 ClientLink.resetTelemetryBaseline();
+                ClientLink.refreshAITelemetry();
+            }
+            case "aiTelemetry" -> {
+                if(on&&!ClientConfig.allowTelemetry)
+                    throw new IllegalStateException("Ative Telemetria antes da leitura pela IA.");
+                if(on&&ClientConfig.token.isBlank())
+                    throw new IllegalStateException("Pareie o Nexus Client antes de ativar a IA.");
+                ClientConfig.allowAITelemetry=on;
+                ClientLink.refreshAITelemetry();
             }
             case "mind" -> {
                 ClientConfig.allowMind=on;

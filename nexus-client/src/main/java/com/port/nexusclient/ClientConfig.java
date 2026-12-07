@@ -16,6 +16,8 @@ final class ClientConfig {
     // Session-scoped opt-in: never persisted or enabled by pairing or restarts.
     static boolean allowWebCasting = false;
     static boolean allowTelemetry = false;
+    // Explicit session-only permission to share read-only telemetry with Gemini.
+    static boolean allowAITelemetry = false;
     static boolean allowMind = false;
     static boolean allowAutonomy = false;
     static boolean allowGeminiMemory = false; // Manual, explicit opt-in only

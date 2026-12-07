@@ -332,6 +332,23 @@ public class NexusClientMod {
                     return 1;
                 })))
             .then(Commands.literal("telemetry")
+                .then(Commands.literal("ai")
+                    .then(Commands.literal("status").executes(ctx->{
+                        notifyPlayer("Leitura das telemetrias pela IA: "+
+                            (ClientConfig.allowAITelemetry?"AUTORIZADA":"DESATIVADA")+
+                            " | Telemetria: "+(ClientConfig.allowTelemetry?"ON":"OFF"));return 1;
+                    }))
+                    .then(Commands.literal("on").executes(ctx->{
+                        try{
+                            NexusPermissionControls.set("aiTelemetry",true);
+                            notifyPlayer("Leitura de telemetria pela IA autorizada nesta sessão.");
+                            return 1;
+                        }catch(Exception e){notifyPlayer(e.getMessage());return 0;}
+                    }))
+                    .then(Commands.literal("off").executes(ctx->{
+                        NexusPermissionControls.set("aiTelemetry",false);
+                        notifyPlayer("IA não recebe mais telemetria. Leitura revogada.");return 1;
+                    })))
                 .then(Commands.literal("on").executes(context -> {
                     ClientConfig.allowTelemetry = true; ClientConfig.save();
                     ClientLink.resetTelemetryBaseline();
@@ -339,9 +356,8 @@ public class NexusClientMod {
                     return 1;
                 }))
                 .then(Commands.literal("off").executes(context -> {
-                    ClientConfig.allowTelemetry = false; ClientConfig.save();
-                    ClientLink.resetTelemetryBaseline();
-                    notifyPlayer("Telemetria desativada.");
+                    NexusPermissionControls.set("telemetry",false);
+                    notifyPlayer("Telemetria desativada, acesso da IA revogado.");
                     return 1;
                 })))
             .then(Commands.literal("mind")

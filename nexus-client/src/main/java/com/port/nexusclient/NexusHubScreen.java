@@ -56,7 +56,7 @@ final class NexusHubScreen extends Screen {
             int gap=9,tile=(w-2*gap)/3;
             tile(g,x,y,tile,180,"◉","VOZ DO NEXUS",
                 "Converse pelo site e",
-                "conjure magias equipadas.");
+                "consulte telemetrias reais.");
             tile(g,x+tile+gap,y,tile,180,"✦","FEITIÇOS",
                 "Iron's Spells, macros",
                 "e conjuração offline.");

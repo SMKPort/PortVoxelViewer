@@ -82,6 +82,7 @@ final class ClientLink {
                 ClientConfig.token=res.get("token").getAsString();
                 ClientConfig.allowChat=false;ClientConfig.allowTelemetry=false;
                 ClientConfig.allowWebCasting=false;
+                ClientConfig.allowAITelemetry=false;
                 ClientConfig.allowGeminiMemory=false;
                 ClientConfig.save();reset();
                 NexusClientMod.notifyPlayer("Vinculado! Ative /nexusclient chat on e /nexusclient telemetry on se desejar.");
@@ -108,6 +109,8 @@ final class ClientLink {
         NexusPrivateMind.observe(mc.player);
         if(ClientConfig.token.isEmpty())return;
         if(ticks%180==0)sendAlertState();
+        if(ticks%120==0&&ClientConfig.allowTelemetry&&ClientConfig.allowAITelemetry)
+            sendAITelemetry();
         if(ticks%180==0)sendEquippedSpells();
         if(ticks%120==0)sendHearingState();
         if(POLLING.compareAndSet(false,true)){
@@ -261,6 +264,27 @@ final class ClientLink {
     /** Report only equipped spell names and slots to the paired site. No items,
      * inventories, audio, microphone data or server commands are uploaded. */
     static void refreshSpellState(){sendEquippedSpells();}
+
+    static void refreshAITelemetry(){
+        if(ClientConfig.token.isBlank())return;
+        if(ClientConfig.allowTelemetry&&ClientConfig.allowAITelemetry){
+            sendAITelemetry();return;
+        }
+        JsonObject revoked=new JsonObject();
+        revoked.addProperty("schema",1);
+        revoked.addProperty("enabled",false);
+        post("/api/client/telemetry/snapshot",revoked,true)
+            .exceptionally(err -> null);
+    }
+
+    private static void sendAITelemetry(){
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.player==null||mc.getConnection()==null||ClientConfig.token.isBlank()||
+            !ClientConfig.allowTelemetry||!ClientConfig.allowAITelemetry)return;
+        JsonObject snapshot=NexusTelemetrySnapshot.capture(mc.player);
+        post("/api/client/telemetry/snapshot",snapshot,true)
+            .exceptionally(err -> null);
+    }
 
     private static void sendEquippedSpells(){
         Minecraft mc=Minecraft.getInstance();

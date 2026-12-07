@@ -55,6 +55,7 @@ final class NexusPermissions {
         ClientConfig.allowMind = false;
         ClientConfig.allowAutonomy = false;
         ClientConfig.allowGeminiMemory = false; // Revoke cloud sharing, do not delete memory file.
+        ClientConfig.allowAITelemetry=false; // Revoke consent for real-time AI readings.
         ClientConfig.save();
         ClientLink.resetTelemetryBaseline();
         NexusMind.resetSession();
@@ -62,6 +63,7 @@ final class NexusPermissions {
         NexusHudSettings.enabled("magic",false);
         NexusArcaneSensor.scanNearby(false);
         NexusArcaneSensor.enabled(false);
+        ClientLink.refreshAITelemetry();
 
         NexusCombatMacro.setEnabled(false);
         NexusAutoHeal.setEnabled(false);
@@ -99,6 +101,8 @@ final class NexusPermissions {
         NexusClientMod.notifyPlayer(NexusSocial.status());
         NexusClientMod.notifyPlayer(NexusSpeaker.status());
         NexusClientMod.notifyPlayer("Voz offline: "+NexusVoiceCasting.status());
+        NexusClientMod.notifyPlayer("IA pode ler telemetrias: "+
+            (ClientConfig.allowAITelemetry?"AUTORIZADA":"BLOQUEADA"));
         NexusClientMod.notifyPlayer(NexusCombatMacro.status());
         NexusClientMod.notifyPlayer(NexusAwakening.status());
         NexusClientMod.notifyPlayer(NexusBlessing.summary());

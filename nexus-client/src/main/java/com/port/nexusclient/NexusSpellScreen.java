@@ -25,7 +25,7 @@ final class NexusSpellScreen extends Screen {
             b->minecraft.setScreen(new NexusBlessingScreen(this))));
         if(h>=130){
             addRenderableWidget(NexusMenuButton.make(x+8,y+86,w-16,26,
-                "◉ CONFIGURAR CONJURAÇÃO POR VOZ",
+                "◉ VOICECAST E TELEMETRIAS",
                 b->minecraft.setScreen(new NexusVoiceBridgeScreen(this))));
         }
         if(h>=188){
@@ -55,9 +55,9 @@ final class NexusSpellScreen extends Screen {
             x+8,y+27,NexusMenuTheme.SOFT,false);
         if(h>=130){
             NexusMenuTheme.section(g,x,y+83,w,50);
-            g.drawString(font,"SITE: "+(ClientConfig.allowWebCasting?"CONJURAÇÃO AUTORIZADA":"DESATIVADA")+
+            g.drawString(font,"IA: "+(ClientConfig.allowAITelemetry?"TELEMETRIA ATIVA":"SEM TELEMETRIA")+
                 "  •  OFFLINE: "+(NexusVoiceCasting.enabled()?"ATIVO":"OFF"),
-                x+8,y+121,ClientConfig.allowWebCasting?
+                x+8,y+121,ClientConfig.allowAITelemetry?
                     NexusMenuTheme.GREEN:NexusMenuTheme.SOFT,false);
         }
         if(h>=188){

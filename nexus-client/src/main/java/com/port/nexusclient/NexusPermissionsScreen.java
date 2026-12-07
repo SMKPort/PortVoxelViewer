@@ -19,7 +19,8 @@ final class NexusPermissionsScreen extends Screen {
         new Entry("chat","Chat do Nexus"),new Entry("telemetry","Telemetria"),
         new Entry("mind","Nexus Mind"),new Entry("autonomy","Autonomia RP"),
         new Entry("private","Canal privado"),new Entry("privateProactive","Iniciativa privada"),
-        new Entry("speaker","Voz local (TTS)")
+        new Entry("speaker","Voz local (TTS)"),
+        new Entry("aiTelemetry","IA: telemetria")
     };
     private static final Entry[] COMBAT={
         new Entry("combatHud","HUD de combate"),new Entry("magic","Detecção mágica"),
@@ -207,6 +208,9 @@ final class NexusPermissionsScreen extends Screen {
             x+6,31,MUTED,false);
 
         if(tab==Tab.GERAL){
+            if(height>=275)
+                graphics.drawString(font,shortText("IA: envia leituras do jogo somente com autorização.",w-16),
+                    x+8,205,MUTED,false);
             if(height>=340)
                 graphics.drawString(font,"Plasmo sem transcrição paga. HUD editável em F7.",
                     x+8,230,MUTED,false);

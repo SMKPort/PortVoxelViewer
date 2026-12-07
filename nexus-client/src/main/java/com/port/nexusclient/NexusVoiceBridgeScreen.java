@@ -11,7 +11,7 @@ import java.util.List;
  */
 final class NexusVoiceBridgeScreen extends Screen {
     private final Screen parent;
-    private String note="O site usa as magias equipadas para conjurações por voz.";
+    private String note="A IA pode ler telemetrias reais, sem executar feitiços.";
     private int page;
     NexusVoiceBridgeScreen(Screen parent){
         super(Component.literal("Nexus Aterna | Voz do Nexus"));
@@ -22,16 +22,13 @@ final class NexusVoiceBridgeScreen extends Screen {
         return minecraft.player==null?List.of():NexusVoiceCasting.equippedSpells(minecraft.player);
     }
     private int pages(){return Math.max(1,(equipped().size()+3)/4);}
-    private void toggleWeb(){
-        if(!ClientConfig.allowWebCasting&&ClientConfig.token.isBlank()){
-            note="Pareie o mod no site antes de permitir conjuração remota.";
-            return;
-        }
-        ClientConfig.allowWebCasting=!ClientConfig.allowWebCasting;
-        ClientLink.refreshSpellState();
-        note=ClientConfig.allowWebCasting?
-            "Conjuração do site AUTORIZADA nesta sessão. Ative voz no navegador.":
-            "Conjuração do site DESLIGADA. VoiceCast offline permanece independente.";
+    private void toggleAI(){
+        try{
+            NexusPermissionControls.set("aiTelemetry",!ClientConfig.allowAITelemetry);
+            note=ClientConfig.allowAITelemetry?
+                "A IA está autorizada a consultar leituras atuais nesta sessão.":
+                "Acesso às telemetrias revogado. VoiceCast offline continua independente.";
+        }catch(Exception ex){note=ex.getMessage();}
         rebuildWidgets();
     }
     @Override protected void init(){
@@ -39,8 +36,8 @@ final class NexusVoiceBridgeScreen extends Screen {
         NexusMenuTheme.navigation(l,"voz",this::addRenderableWidget,minecraft);
         int x=l.mainX(),y=l.bodyY(),w=l.mainWidth(),h=l.bodyHeight();
         addRenderableWidget(NexusMenuButton.tab(x+8,y+30,w-16,26,
-            ClientConfig.allowWebCasting?"● CONJURAÇÃO PELO SITE: ON":
-                "○ CONJURAÇÃO PELO SITE: OFF",ClientConfig.allowWebCasting,b->toggleWeb()));
+            ClientConfig.allowAITelemetry?"● IA RECEBE TELEMETRIAS: ON":
+                "○ IA RECEBE TELEMETRIAS: OFF",ClientConfig.allowAITelemetry,b->toggleAI()));
         if(h>=130){
             addRenderableWidget(NexusMenuButton.tab(x+8,y+65,(w-25)/2,23,
                 NexusVoiceCasting.enabled()?"VOICECAST OFFLINE: ON":"VOICECAST OFFLINE: OFF",
@@ -68,21 +65,23 @@ final class NexusVoiceBridgeScreen extends Screen {
     @Override public void render(GuiGraphics g,int mx,int my,float partialTick){
         var l=layout();
         NexusMenuTheme.shell(g,l,"VOZ DO NEXUS",
-            "CONJURAÇÃO NO SITE  /  VOICECAST OFFLINE");
+            "LEITURA DE TELEMETRIAS  /  VOICECAST OFFLINE");
         int x=l.mainX(),y=l.bodyY(),w=l.mainWidth(),h=l.bodyHeight();
         NexusMenuTheme.section(g,x,y,w,Math.min(h,97));
         g.drawString(font,"PAREAMENTO "+(ClientConfig.token.isBlank()?"PENDENTE":"CONECTADO"),
             x+8,y+10,ClientConfig.token.isBlank()?NexusMenuTheme.RED:NexusMenuTheme.GREEN,false);
         if(h>=130){
-            g.drawString(font,"Nexus Aterna online: use a aba Voz do Nexus no site.",
+            g.drawString(font,NexusMenuTheme.fit(
+                "IA: telemetria on + permissão separada. Sem Gemini contínuo.",w-16),
                 x+8,y+103,NexusMenuTheme.SOFT,false);
-            g.drawString(font,"Exemplo:  Nexus, Divine Smite   /   Nexus, lance cura",
+            g.drawString(font,NexusMenuTheme.fit(
+                "VoiceCast: magias locais pela voz, sem depender da IA.",w-16),
                 x+8,y+115,NexusMenuTheme.VIOLET,false);
         }
         if(h>=200){
             NexusMenuTheme.section(g,x,y+135,w,Math.min(h-135,104));
             List<NexusVoiceGrammar.Spell> list=equipped();
-            g.drawString(font,"MAGIAS EQUIPADAS: "+list.size()+"  •  "+
+            g.drawString(font,"VOICECAST OFFLINE: "+list.size()+" magias  •  "+
                 (page+1)+"/"+pages(),x+164,y+147,NexusMenuTheme.GOLD,false);
             int i=0;
             for(var spell:list.stream().skip(page*4L).limit(4).toList()){

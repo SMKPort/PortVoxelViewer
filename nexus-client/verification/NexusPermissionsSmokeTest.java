@@ -16,6 +16,7 @@ public final class NexusPermissionsSmokeTest {
         ClientConfig.allowAutonomy=false;
         ClientConfig.allowGeminiMemory=false;
         ClientConfig.allowWebCasting=false;
+        ClientConfig.allowAITelemetry=false;
         NexusAutoMana.enabled=false;
         NexusHearing.consent=true;
         NexusHearing.plasmoReady=true;
@@ -63,6 +64,8 @@ public final class NexusPermissionsSmokeTest {
             "Global all may not silently transmit saved memories to Gemini.");
         check(!NexusAutoHeal.enabled,
             "Global enable must not spend Heal mana without separate authorization.");
+        check(!ClientConfig.allowAITelemetry,
+            "Global permissions cannot silently expose all game readings to Gemini.");
         check(!NexusCombatMacro.active,"Global enable must not activate offensive macros.");
         check(!NexusAwakening.protect&&!NexusAwakening.warn&&!NexusAwakening.recording,
             "Enable all cannot silently opt in to new protection, warnings or recording.");
@@ -76,6 +79,7 @@ public final class NexusPermissionsSmokeTest {
         NexusAutoHeal.enabled=true;
         NexusAutoMana.enabled=true;
         ClientConfig.allowWebCasting=true;
+        ClientConfig.allowAITelemetry=true;
         NexusBlessing.enabled=true;
         NexusCombatMacro.active=true;
         NexusArcaneTravel.pending=true;
@@ -93,6 +97,8 @@ public final class NexusPermissionsSmokeTest {
         check(!NexusAutoHeal.enabled,"Global off must stop automatic healing.");
         check(!NexusAutoMana.enabled&&!ClientConfig.allowWebCasting,
             "Global off must revoke low mana and remote website casting.");
+        check(!ClientConfig.allowAITelemetry,
+            "Global off must revoke Gemini telemetry consent.");
         check(!NexusBlessing.enabled,"Global off must stop automatic Blessing renewals.");
         check(!NexusVoiceCasting.on,"Disable everything closes the local microphone.");
         check(!ClientConfig.allowGeminiMemory,
@@ -135,11 +141,12 @@ public final class NexusPermissionsSmokeTest {
 
 /* Minimal fakes for controller-only tests. Do not compile these with the mod. */
 final class ClientConfig {
-    static boolean allowChat, allowTelemetry, allowMind, allowAutonomy, allowGeminiMemory, allowWebCasting;
+    static boolean allowChat, allowTelemetry, allowMind, allowAutonomy, allowGeminiMemory, allowWebCasting, allowAITelemetry;
     static void save() {}
 }
 final class ClientLink {
     static void resetTelemetryBaseline() {}
+    static void refreshAITelemetry() {}
     static void sendHearingState() {}
     static String status() { return "connected"; }
 }
