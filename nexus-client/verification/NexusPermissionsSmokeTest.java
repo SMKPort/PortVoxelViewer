@@ -15,6 +15,8 @@ public final class NexusPermissionsSmokeTest {
         ClientConfig.allowMind=false;
         ClientConfig.allowAutonomy=false;
         ClientConfig.allowGeminiMemory=false;
+        ClientConfig.allowWebCasting=false;
+        NexusAutoMana.enabled=false;
         NexusHearing.consent=true;
         NexusHearing.plasmoReady=true;
         NexusHearing.listening=false;
@@ -72,6 +74,8 @@ public final class NexusPermissionsSmokeTest {
         NexusPermissions.status();
         NexusVoiceCasting.on=true;
         NexusAutoHeal.enabled=true;
+        NexusAutoMana.enabled=true;
+        ClientConfig.allowWebCasting=true;
         NexusBlessing.enabled=true;
         NexusCombatMacro.active=true;
         NexusArcaneTravel.pending=true;
@@ -87,6 +91,8 @@ public final class NexusPermissionsSmokeTest {
         check(NexusAwakening.savedEvents==4,
             "Global off must preserve previously saved context journal entries.");
         check(!NexusAutoHeal.enabled,"Global off must stop automatic healing.");
+        check(!NexusAutoMana.enabled&&!ClientConfig.allowWebCasting,
+            "Global off must revoke low mana and remote website casting.");
         check(!NexusBlessing.enabled,"Global off must stop automatic Blessing renewals.");
         check(!NexusVoiceCasting.on,"Disable everything closes the local microphone.");
         check(!ClientConfig.allowGeminiMemory,
@@ -119,8 +125,8 @@ public final class NexusPermissionsSmokeTest {
         NexusHearing.plasmoReady=false;
         NexusPermissions.all();
         check(!NexusHearing.listening, "Cannot capture without Plasmo Voice.");
-        check(!NexusArcaneVision.enabled && !NexusArcaneHolograms.enabled,
-            "Global off must close free vision and local holograms.");
+        check(!NexusAutoMana.enabled&&!ClientConfig.allowWebCasting,
+            "Global all must never silently enable low-mana automation or website casting.");
         NexusPermissions.off();
 
         System.out.println("NexusPermissions smoke tests OK");
@@ -129,7 +135,7 @@ public final class NexusPermissionsSmokeTest {
 
 /* Minimal fakes for controller-only tests. Do not compile these with the mod. */
 final class ClientConfig {
-    static boolean allowChat, allowTelemetry, allowMind, allowAutonomy, allowGeminiMemory;
+    static boolean allowChat, allowTelemetry, allowMind, allowAutonomy, allowGeminiMemory, allowWebCasting;
     static void save() {}
 }
 final class ClientLink {
@@ -209,13 +215,10 @@ final class NexusVoiceCasting {
     static String status(){return "offline"; }
 }
 
-final class NexusArcaneVision {
+final class NexusAutoMana {
     static boolean enabled;
-    static void setEnabled(boolean value){enabled=value;}
-}
-final class NexusArcaneHolograms {
-    static boolean enabled;
-    static void setEnabled(boolean value){enabled=value;}
+    static void setEnabled(boolean on){enabled=on;}
+    static String status(){return enabled?"mana on":"mana off";}
 }
 
 final class NexusAutoHeal {
