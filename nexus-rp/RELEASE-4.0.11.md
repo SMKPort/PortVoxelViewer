@@ -25,3 +25,5 @@ e site 4.0.11. No jogo:
 ```
 Nas perguntas, a IA pode citar leituras reais de vida, mana, magias,
 automações, prótese e mundo somente enquanto estiverem presentes e recentes.
+
+Verificação: testes automatizados de autorização, limites e integração dos snapshots.
