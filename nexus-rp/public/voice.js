@@ -168,7 +168,11 @@ window.NexusRPVoiceUpgrade=function(rp,views){
     const clean=spellNormalize(original);
     if(!/^(nexus|nexo|nexos)\s+/.test(clean))return null;
     const explicit=/^(nexus|nexo|nexos)\s+(?:execute|executa|cast|casta|castar|conjure|conjura|conjurar|lancar|lance)\s+/.test(clean);
-    const data=await inspectSpells();
+    // Normal conversation must keep working if the spell inventory API is down.
+    // Only explicit cast instructions need an inventory response to proceed.
+    let data;
+    try{data=await inspectSpells();}
+    catch(error){if(explicit)throw error;return null;}
     const verbs=["","execute ","execute o ","execute a ","executa ","executa o ",
       "cast ","casta ","castar ","conjure ","conjura ","conjurar ","lancar ","lance "];
     const wakes=["nexus","nexo","nexos"];

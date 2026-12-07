@@ -79,8 +79,6 @@ return '<section class="v4-hero"><div class="v4-hero-content">'+
     "/nexusclient awakening journal recent")+
   command("Macros","Verificar sequências e gatilhos ativos.",
     "/nexusclient macro status")+
-  command("Visão Arcana","Abrir a análise de tela por Gemini.",
-    "/nexusclient vision menu")+
   command("Editor do HUD","Configurar o tamanho e a posição.",
     "/nexusclient hud edit")+'</div>'+
   '<div class="v4-section-head"><div><small>03 / MONITORAMENTO</small>'+

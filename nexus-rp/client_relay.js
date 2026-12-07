@@ -129,6 +129,10 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
   }
   async function handle(req,res,route,url){
     if(!route.startsWith("/api/client/"))return false;
+    // Nexus Vision was removed. Reject uploads before reading request bodies
+    // and never forward screenshots to any AI model.
+    if(route==="/api/client/vision/analyze")
+      return err(res,410,"Nexus Vision foi removido. Envio de imagens desativado.");
     // The old Iron's Spells detector is discontinued. Keep other modules online.
     if(route==="/api/client/arcane"||
        route==="/api/client/arcane/settings"||
@@ -509,28 +513,6 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
           social,syncedAt:new Date().toISOString()};
         send(res,200,{ok:true});return true;
       }catch(e){return err(res,422,String(e.message));}
-    }
-    if(route==="/api/client/vision/analyze"&&req.method==="POST"){
-      // Client-token authentication. Never save the screenshot in Render.
-      const currentDay=Math.floor(Date.now()/86400000);
-      if(visionDay!==currentDay){visionDay=currentDay;visionCount=0;}
-      if(visionBusy)return err(res,429,"Visão Arcana já processando outra imagem.");
-      if(visionCount>=5||Date.now()-lastVisionAt<60000)
-        return err(res,429,"Limite gratuito: 5 imagens por dia e intervalo de 60 segundos.");
-      visionBusy=true;
-      try{
-        const data=await body(req,550000);
-        if(data.consent!==true)return err(res,403,"Captura de imagem exige autorização explícita do cliente.");
-        const checked=validateVision(data.question,data.image);
-        lastVisionAt=Date.now();visionCount++;
-        const result=await visionReply(checked);
-        send(res,200,{ok:true,reply:String(result.text||"").slice(0,700),
-          model:String(result.model||"Gemini")});
-        return true;
-      }catch(e){
-        return err(res,Number(e.publicStatus)||502,
-          String(e.message||"Falha na análise da imagem.").slice(0,230));
-      }finally{visionBusy=false;}
     }
     if(route==="/api/client/private/reply"&&req.method==="POST"){
       if(privateBusy||Date.now()-lastPrivateAt<4000)

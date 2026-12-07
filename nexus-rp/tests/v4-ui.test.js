@@ -50,7 +50,7 @@ test("4.0.6 overview focuses on actual client sensors, not removed RP modules",(
   for(const cmd of [
     "/nexusclient situacao","/nexusclient awakening status",
     "/nexusclient awakening journal recent","/nexusclient macro status",
-    "/nexusclient vision menu","/nexusclient hud edit"
+    "/nexusclient hud edit"
   ])assert.ok(html.includes('data-v4-copy="'+cmd+'"'));
   for(const removed of ["go-armadura","go-rituais","go-emergencia","go-ao_vivo"])
     assert.ok(!html.includes(removed));
