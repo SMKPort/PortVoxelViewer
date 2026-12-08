@@ -26,7 +26,7 @@ test("Website loads the reservoirs navigation, styles, script and quick search",
   assert.match(html,/data-page="reservatorios"/);
   assert.match(html,/src="\/reservoirs\.js\?v=4\.0\.8\.1"/);
   assert.match(html,/href="\/reservoirs\.css\?v=4\.0\.7"/);
-  assert.match(html,/src="\/voice\.js\?v=4\.0\.11"/);
+  assert.match(html,/src="\/voice\.js\?v=4\.0\.12"/);
   assert.doesNotThrow(()=>new vm.Script(load("voice.js")),"Voz do Nexus deve carregar sem erro de sintaxe");
   assert.doesNotThrow(()=>new vm.Script(load("reservoirs.js")),"Reservatórios devem carregar sem erro de sintaxe");
   assert.match(load("app.js"),/NexusRPReservoirsUpgrade/);
