@@ -35,7 +35,7 @@ test("4.0 keeps core navigation and offers an accessible search dialog",()=>{
   assert.match(html,/id="v4CommandInput"/);
   assert.match(html,/id="v4QuickLaunch"/);
   assert.match(html,/class="v4-mobile-dock"/);
-  for(const page of ["painel","voz","chat","cliente","config","alertas","mente","afinidade"])
+  for(const page of ["painel","voz","chat","cliente","config","alertas","mente","memorias","afinidade"])
     assert.ok(html.includes('data-page="'+page+'"'),"Retain navigation "+page);
   assert.ok(!html.includes("name=\"access\" value="),"No HTTPS secrets in markup");
 });
@@ -49,7 +49,7 @@ test("4.0.6 overview focuses on actual client sensors, not removed RP modules",(
   assert.ok(!html.includes("INTEGRIDADE RP"));
   for(const cmd of [
     "/nexusclient situacao","/nexusclient awakening status",
-    "/nexusclient awakening journal recent","/nexusclient macro status",
+    "/nexusclient awakening journal recent","/nexusclient protocolos status",
     "/nexusclient hud edit"
   ])assert.ok(html.includes('data-v4-copy="'+cmd+'"'));
   for(const removed of ["go-armadura","go-rituais","go-emergencia","go-ao_vivo"])

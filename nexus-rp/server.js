@@ -127,7 +127,7 @@ const bridge=createBridge({send:json,verifyUser:req=>checkToken(req.headers["x-n
 const nexusClient=createClientRelay({send:json,verifyUser:req=>checkToken(req.headers["x-nexus-key"]),limit:rateLimit});
 async function serve(req,res,route){
   const requested=route==="/"?"index.html":decodeURIComponent(route).slice(1);
-  if(!/^(index\.html|styles\.css|upgrade\.css|evolution\.css|voice\.css|alerts\.css|v4-shell\.css|v4-shell\.js|mind2\.js|alerts\.js|views\.js|upgrade\.js|evolution\.js|voice\.js|client\.js|affinity\.js|reservoirs\.js|reservoirs\.css|app\.js|icon\.svg|manifest\.webmanifest)$/.test(requested))return json(res,404,{error:"Arquivo não encontrado."});
+  if(!/^(index\.html|styles\.css|upgrade\.css|evolution\.css|voice\.css|alerts\.css|v4-shell\.css|v4-shell\.js|mind2\.js|alerts\.js|views\.js|upgrade\.js|evolution\.js|voice\.js|client\.js|affinity\.js|memory\.js|reservoirs\.js|reservoirs\.css|app\.js|icon\.svg|manifest\.webmanifest)$/.test(requested))return json(res,404,{error:"Arquivo não encontrado."});
   try{
     const file=await fs.readFile(path.join(ROOT,requested));
     res.writeHead(200,{...security,"Content-Type":types[path.extname(requested)]||"application/octet-stream","Cache-Control":requested.endsWith(".js")||requested==="index.html"?"no-store":"public, max-age=300"});
@@ -138,7 +138,7 @@ const server=http.createServer(async(req,res)=>{
   let route,url;try{url=new URL(req.url||"/","http://localhost");route=url.pathname;}catch(e){return json(res,400,{error:"URL inválida."});}
   // Log only route and status, never tokens, content, query parameters or player messages.
   if(route.startsWith("/api/client/"))res.once("finish",()=>console.log("NexusAPI "+req.method+" "+route+" HTTP "+res.statusCode));
-  if(req.method==="GET"&&route==="/api/health")return json(res,200,{status:"online",name:"Nexus Aterna RP",version:"4.0.11",bridgeReady:ACCESS.length>=20,client:nexusClient.status(),agent:bridge.status(),adapter:"Minecraft Java RCON + HTTPS agent",configuredOnBrowser:true});
+  if(req.method==="GET"&&route==="/api/health")return json(res,200,{status:"online",name:"Nexus Aterna RP",version:"4.0.12",bridgeReady:ACCESS.length>=20,client:nexusClient.status(),agent:bridge.status(),adapter:"Minecraft Java RCON + HTTPS agent",configuredOnBrowser:true});
   // Every /api/client/ request belongs exclusively to the client relay.
   // Never fall through after a response: writing headers twice can crash the service.
   if(route.startsWith("/api/client/")){await nexusClient.handle(req,res,route,url);return;}

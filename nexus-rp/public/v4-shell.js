@@ -14,13 +14,14 @@
     {name:"Comunicador",detail:"Mensagens e chat do jogo",route:"chat",tags:"mensagens"},
     {name:"Nexus Client",detail:"Pareamento e status do mod",route:"cliente",tags:"minecraft neoforge"},
     {name:"Nexus Mind",detail:"Memórias e painel de IA",route:"mente",tags:"inteligencia"},
+    {name:"Memórias do Nexus",detail:"Editar memórias manuais do Minecraft e acessar memória social",route:"memorias",tags:"memorias lembrancas fatos port"},
     {name:"Reservatórios Arcanos",detail:"Adrenalina, dosagens RP e IA",route:"reservatorios",tags:"injecao aplicação 15% adrenalina recursos reservas"},
     {name:"Alertas do Nexus",detail:"Configurar notificações",route:"alertas",tags:"avisos"},
     {name:"Eventos do jogo",detail:"Registros observáveis do cliente",route:"eventos",tags:"historico"},
     {name:"Configurações",detail:"Conexão e permissões",route:"config",tags:"seguranca"},
     {name:"Nexus 4.0 no jogo",detail:"Copiar comando para abrir a central do mod",copy:"/nexusclient awakening status",tags:"4.0 contexto"},
     {name:"Situação atual no jogo",detail:"Copiar comando de diagnóstico do mod",copy:"/nexusclient situacao",tags:"vida mana contextual"},
-    {name:"Histórico de macros",detail:"Copiar comando para análise no mod",copy:"/nexusclient macro status",tags:"aprendizado combate"}
+    {name:"Protocolos de Combate",detail:"Consultar sequências automáticas no mod",copy:"/nexusclient protocolos status",tags:"combate sequencias automacoes"}
   ];
 
   let matches=entries.slice(),selected=0,lastFocus=null,toastTimer=null;

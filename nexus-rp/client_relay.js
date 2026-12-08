@@ -9,6 +9,7 @@ const {route:chatRoute}=require("./chat_channel.js");
 const {inventory:checkedSpells,matchingSpell}=require("./spell_voice_policy.js");
 const {validate:validateReservoir,question:reservoirQuestion,checkedInventory}=require("./reservoir_rules.js");
 const {notes:checkedNotes,affinities:checkedAffinities}=require("./memory_context.js");
+const {checkAction:checkMemoryAction,checkRows:checkOwnerMemoryRows}=require("./owner_memory_editor.js");
 const {analyzeVision,validate:validateVision}=require("./vision_analysis.js");
 const {validate:checkAITelemetry}=require("./telemetry_context.js");
 const JOB_MAX_AGE=120000;
@@ -17,7 +18,7 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
   let ttsBusy=false,lastTtsAt=0,privateBusy=false,lastPrivateAt=0;
   let visionBusy=false,lastVisionAt=0,visionDay=0,visionCount=0;
   let spellsState=null,aiTelemetry=null,aiTelemetryAt=0;
-  const jobs=new Map(),events=[],memoryWaiters=new Map();
+  const jobs=new Map(),events=[],memoryWaiters=new Map(),memoryPanelWaiters=new Map();
   const err=(res,code,message)=>{send(res,code,{ok:false,error:message});return true;};
   const hash=s=>crypto.createHash("sha256").update(String(s||"")).digest("hex");
   function tokenOk(req){
@@ -45,6 +46,8 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
   function resolveMemoryWaiters(){
     for(const done of memoryWaiters.values())done([]);
     memoryWaiters.clear();
+    for(const done of memoryPanelWaiters.values())done({ok:false,error:"Pareamento alterado."});
+    memoryPanelWaiters.clear();
   }
   function lookupOwnerMemories(question){
     // Only one paired Minecraft client can fulfill this authenticated job.
@@ -152,8 +155,8 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
       return true;
     }
     cleanup();
-    if(["/api/client/pair/new","/api/client/pair/exchange","/api/client/chat","/api/client/chat/settings","/api/client/reservoir/apply","/api/client/spell/cast","/api/client/voice","/api/client/action","/api/client/monitor/settings","/api/client/alerts/settings","/api/client/hearing/settings","/api/client/hearing/fact","/api/client/mind/settings","/api/client/arcane/settings"].includes(route)&&!limit(req))return err(res,429,"Limite de requisições. Reduza a frequência.");
-    const userPaths=new Set(["/api/client/pair/new","/api/client/status","/api/client/events","/api/client/chat","/api/client/chat/settings","/api/client/reservoir/apply","/api/client/spell/cast","/api/client/spells","/api/client/telemetry/context","/api/client/voice","/api/client/ai/status","/api/client/action","/api/client/job","/api/client/monitor/settings","/api/client/alerts","/api/client/alerts/settings","/api/client/hearing","/api/client/hearing/settings","/api/client/hearing/fact","/api/client/mind/settings","/api/client/arcane","/api/client/arcane/settings"]);
+    if(["/api/client/pair/new","/api/client/pair/exchange","/api/client/chat","/api/client/chat/settings","/api/client/reservoir/apply","/api/client/spell/cast","/api/client/memory/edit","/api/client/memory/list","/api/client/voice","/api/client/action","/api/client/monitor/settings","/api/client/alerts/settings","/api/client/hearing/settings","/api/client/hearing/fact","/api/client/mind/settings","/api/client/arcane/settings"].includes(route)&&!limit(req))return err(res,429,"Limite de requisições. Reduza a frequência.");
+    const userPaths=new Set(["/api/client/pair/new","/api/client/status","/api/client/events","/api/client/chat","/api/client/chat/settings","/api/client/reservoir/apply","/api/client/spell/cast","/api/client/spells","/api/client/memory/list","/api/client/memory/edit","/api/client/telemetry/context","/api/client/voice","/api/client/ai/status","/api/client/action","/api/client/job","/api/client/monitor/settings","/api/client/alerts","/api/client/alerts/settings","/api/client/hearing","/api/client/hearing/settings","/api/client/hearing/fact","/api/client/mind/settings","/api/client/arcane","/api/client/arcane/settings"]);
     const clientPaths=new Set(["/api/client/pair/exchange","/api/client/poll","/api/client/telemetry","/api/client/telemetry/snapshot","/api/client/spells/state","/api/client/mind","/api/client/ack","/api/client/monitor/state","/api/client/alerts/state","/api/client/hearing/transcribe","/api/client/hearing/state","/api/client/hearing/reply","/api/client/tts","/api/client/arcane/state","/api/client/private/reply","/api/client/vision/analyze"]);
     if(!userPaths.has(route)&&!clientPaths.has(route))return err(res,404,"Rota desconhecida.");
     if(userPaths.has(route)&&!guardUser(req,res))return true;
@@ -174,6 +177,36 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
         visionBusy=false;lastVisionAt=0;visionDay=0;visionCount=0;
         send(res,200,{ok:true,token,player:session.player,ttl:"until-service-restart-or-repair"});return true;
       }catch(e){return err(res,400,String(e.message));}
+    }
+    // Read through the paired mod. No memory archive is kept on Render.
+    if(route==="/api/client/memory/list"&&req.method==="GET"){
+      if(!health().online)return err(res,503,"Nexus Client offline. Pareie o mod e entre no mundo.");
+      const requested=Number(url.searchParams.get("offset")||0);
+      if(!Number.isSafeInteger(requested)||requested<0||requested>200)
+        return err(res,422,"Página de memórias inválida.");
+      let job;
+      try{job=enqueue("owner_memory_list",{offset:requested,limit:40});}
+      catch(e){return err(res,503,String(e.message));}
+      const result=await new Promise(resolve=>{
+        const timer=setTimeout(()=>{
+          memoryPanelWaiters.delete(job.jobId);
+          resolve({ok:false,error:"O cliente não respondeu à consulta de memórias."});
+        },9000);
+        memoryPanelWaiters.set(job.jobId,data=>{
+          clearTimeout(timer);memoryPanelWaiters.delete(job.jobId);resolve(data);
+        });
+      });
+      if(!result.ok)return err(res,403,result.error||"Leitura de memórias bloqueada no mod.");
+      send(res,200,{ok:true,offset:requested,total:result.total,records:result.records});
+      return true;
+    }
+    if(route==="/api/client/memory/edit"&&req.method==="POST"){
+      try{
+        if(!health().online)return err(res,503,"Minecraft desconectado.");
+        const action=checkMemoryAction(await body(req,1600));
+        send(res,200,enqueue("owner_memory_edit",action));
+        return true;
+      }catch(e){return err(res,422,String(e.message));}
     }
     if(route==="/api/client/spells"&&req.method==="GET"){
       const ready=!!spellsState&&health().online&&Date.now()-spellsState.at<20000;
@@ -447,7 +480,7 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
     }
     if(route==="/api/client/ack"&&req.method==="POST"){
       try{
-        const data=await body(req,1800),job=jobs.get(String(data.id||""));
+        const data=await body(req,30000),job=jobs.get(String(data.id||""));
         if(!job)return err(res,404,"Job desconhecido.");
         if(!job.done){
           job.done=true;job.success=data.success===true;
@@ -456,6 +489,18 @@ function createClientRelay({send,verifyUser,limit,askAI=askGemini,getAIStatus=ai
           if(job.type==="memory_lookup"){
             const waiter=memoryWaiters.get(job.id);
             if(waiter)waiter(job.success?data.memories:[]);
+          }
+          if(job.type==="owner_memory_list"){
+            const waiter=memoryPanelWaiters.get(job.id);
+            if(waiter){
+              try{
+                const records=job.success?checkOwnerMemoryRows(data.memories):[];
+                const total=Number.isInteger(data.total)&&data.total>=0&&data.total<=200?
+                  data.total:records.length;
+                waiter(job.success?{ok:true,records,total}:
+                  {ok:false,error:job.error||"Permissão de memória negada no jogo."});
+              }catch(e){waiter({ok:false,error:"O mod enviou memórias inválidas."});}
+            }
           }
         }
         send(res,200,{ok:true});return true;

@@ -73,12 +73,12 @@ return '<section class="v4-hero"><div class="v4-hero-content">'+
   '<h2>Funções disponíveis no jogo</h2></div></div>'+
   '<div class="v4-feature-grid">'+
   command("Situação atual","Vida, mana e protocolos observados.","/nexusclient situacao")+
-  command("Proteção contextual","Estado do protocolo que suspende macros em vida crítica.",
+  command("Proteção contextual","Estado do protocolo que suspende protocolos ofensivos em vida crítica.",
     "/nexusclient awakening status")+
   command("Diário narrativo","Consultar eventos pessoais salvos no jogo.",
     "/nexusclient awakening journal recent")+
-  command("Macros","Verificar sequências e gatilhos ativos.",
-    "/nexusclient macro status")+
+  command("Protocolos de Combate","Verificar sequências e gatilhos ativos.",
+    "/nexusclient protocolos status")+
   command("Editor do HUD","Configurar o tamanho e a posição.",
     "/nexusclient hud edit")+'</div>'+
   '<div class="v4-section-head"><div><small>03 / MONITORAMENTO</small>'+

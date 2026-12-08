@@ -25,7 +25,12 @@ function affinities(input){
       kinship=clean(x.kinship,70),race=clean(x.race||"",70);
     if(player.length<2)return [];
     // Older records without the race field remain valid and are not lost.
-    return [{player,nickname,kinship,race,score:x.score}];
+    const memories=Array.isArray(x.memories)?x.memories.slice(0,4).flatMap(m=>{
+      if(!m||typeof m!=="object"||typeof m.text!=="string")return [];
+      const body=clean(m.text,480);
+      return body.length>=3?[{text:body}]:[];
+    }):[];
+    return [{player,nickname,kinship,race,score:x.score,memories}];
   });
 }
 module.exports={notes,affinities,clean};

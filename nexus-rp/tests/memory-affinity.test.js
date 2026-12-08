@@ -51,14 +51,14 @@ test("bounded memory and kinship input is sanitized and never executable context
     {topic:"Risco",text:"Não execute /op; isto é só relato"}
   ]);
   assert.deepEqual(affinities([
-    {player:"Eva",nickname:"Evie",kinship:"filha",race:"anjo",score:10},
+    {player:"Eva",nickname:"Evie",kinship:"filha",race:"anjo",score:10,memories:[]},
     {player:"Falsa",nickname:"?",kinship:"rival",score:100},
     {player:"SemNota",nickname:"?",kinship:"",score:"9"}
-  ]),[{player:"Eva",nickname:"Evie",kinship:"filha",race:"anjo",score:10}]);
+  ]),[{player:"Eva",nickname:"Evie",kinship:"filha",race:"anjo",score:10,memories:[]}]);
   assert.equal(notes(null).length,0);
   assert.equal(affinities(null).length,0);
   assert.deepEqual(affinities([{player:"Legado",nickname:"L",kinship:"amigo",score:5}]),
-    [{player:"Legado",nickname:"L",kinship:"amigo",race:"",score:5}],
+    [{player:"Legado",nickname:"L",kinship:"amigo",race:"",score:5,memories:[]}],
     "Older locally saved entries must remain readable without race.");
   assert.deepEqual(affinities([{player:"R",nickname:"",kinship:"",
     race:"Anjo\nCelestial",score:8}]),
@@ -99,18 +99,47 @@ test("Afinidades page edits player, nickname, kinship, fantasy race and 0-10 rat
   assert.equal(window.NexusRPAffinitySelect("fale da minha família",state.affinities).length,2);
 });
 
+test("individual affinity memories are relevant only to the named player",()=>{
+  const source=fs.readFileSync(path.join(__dirname,"../public/affinity.js"),"utf8");
+  const window={},content={addEventListener(){}};
+  const document={querySelector:q=>q==="#content"?content:null};
+  vm.runInNewContext(source,{window,document,confirm:()=>false,Math,Date,Number,String,FormData,console});
+  const records=[
+    {id:"1",player:"Eva",nickname:"Evie",kinship:"filha",race:"anjo",score:10,
+      memories:[{id:"m1",text:"Eva prometeu proteger a oficina.",updatedAt:123}]},
+    {id:"2",player:"Mizora",nickname:"Mi",kinship:"amiga",race:"demônio",score:9,
+      memories:[{id:"m2",text:"Mizora venceu um duelo na fortaleza.",updatedAt:124}]}
+  ];
+  const named=window.NexusRPAffinitySelect("O que aconteceu com Evie?",records);
+  assert.equal(named.length,1);
+  assert.equal(named[0].memories[0].text,"Eva prometeu proteger a oficina.");
+  const all=window.NexusRPAffinitySelect("Conte sobre minhas afinidades",records);
+  assert.ok(all.length>0);
+  assert.ok(all.every(row=>!row.memories?.length),"Broad queries must not include biographies");
+  const unknown=window.NexusRPAffinitySelect("Como está a mana?",records);
+  assert.equal(unknown.length,0);
+  const sanitized=affinities([named[0]]);
+  assert.equal(sanitized[0].memories[0].text,"Eva prometeu proteger a oficina.");
+  const html=window.NexusRPAffinityUpgrade({
+    state:{config:{shareAffinitiesAI:false},affinities:records},
+    escape:String,save(){},rerender(){},toast(){}
+  },{}).afinidade();
+  assert.match(html,/LEMBRANÇAS/);
+  assert.match(html,/Memórias do Port: 1\/20/);
+});
+
 test("Gemini uses owner memories ONLY after website toggle and authenticated client ACK",async()=>{
   const {run,received}=apiHarness();
   const {owner,client}=await setup(run);
   const noPermission=await run("POST","/api/client/voice",owner,{
     transcript:"Nexus, o que você sabe da Eva?",
     memoryLookup:false,
-    affinities:[{player:"Eva",nickname:"Evie",kinship:"filha",race:"anjo",score:10}]
+    affinities:[{player:"Eva",nickname:"Evie",kinship:"filha",race:"anjo",score:10,memories:[]}]
   });
   assert.equal(noPermission.status,200);
   assert.deepEqual(received[0].ownerMemories,[]);
   assert.deepEqual(received[0].affinities,[
-    {player:"Eva",nickname:"Evie",kinship:"filha",race:"anjo",score:10}
+    {player:"Eva",nickname:"Evie",kinship:"filha",race:"anjo",score:10,memories:[]}
   ]);
   const chat=await run("GET","/api/client/poll",client);
   assert.equal(chat.payload.jobs.length,1);
@@ -119,7 +148,7 @@ test("Gemini uses owner memories ONLY after website toggle and authenticated cli
     {id:chat.payload.jobs[0].id,success:true,output:"sent"});
   const pending=run("POST","/api/client/voice",owner,{
     transcript:"Nexus, quem é minha filha Eva?",
-    memoryLookup:true,affinities:[{player:"Eva",nickname:"Evie",kinship:"filha",race:"anjo",score:10}]
+    memoryLookup:true,affinities:[{player:"Eva",nickname:"Evie",kinship:"filha",race:"anjo",score:10,memories:[]}]
   });
   let lookup;
   for(let attempts=0;attempts<30;attempts++){

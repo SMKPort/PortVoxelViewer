@@ -77,6 +77,7 @@ window.NexusRPMind2Upgrade=function(rp,views){
   }
   views.mente=()=>'<div class="eyebrow">NEXUS ATERNA / AUTONOMIA NARRATIVA</div>'+
     '<h1 class="heading">Nexus Mind 2.0</h1>'+
+    '<div class="buttons"><button type="button" class="btn gold" data-action="go-memorias">ABRIR MEMÓRIAS DO PORT</button></div>'+
     '<p class="subheading">Lembranças atribuídas, vínculos de roleplay, proteção contextual, diário e voz local. Os registros não provam que uma declaração de outro jogador seja verdadeira.</p>'+
     '<div class="notice" id="nexusMindStatus">'+E(summary())+'</div>'+
     '<div class="grid two">'+controls()+

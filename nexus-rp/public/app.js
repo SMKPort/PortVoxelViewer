@@ -9,7 +9,7 @@ const PRESETS=[
 {id:"renovar",name:"Renovação do Núcleo",school:"Híbrida",cost:32,description:"O núcleo é recalibrado e a energia se redistribui entre as placas."},
 {id:"custom",name:"Personalizado",school:"Personalizado",cost:20,description:"O Port executa uma sequência de símbolos e componentes escolhidos."}
 ];
-const PAGES={painel:"NÚCLEO",chat:"COMUNICADOR",eventos:"EVENTOS DO JOGO",cliente:"NEXUS CLIENT",voz:"VOZ DO NEXUS",alertas:"ALERTAS DO NEXUS",mente:"NEXUS MIND 2.0",afinidade:"AFINIDADES",reservatorios:"RESERVATÓRIOS",config:"CONFIGURAÇÕES"};
+const PAGES={painel:"NÚCLEO",chat:"COMUNICADOR",eventos:"EVENTOS DO JOGO",cliente:"NEXUS CLIENT",voz:"VOZ DO NEXUS",alertas:"ALERTAS DO NEXUS",mente:"NEXUS MIND 2.0",memorias:"MEMÓRIAS DO NEXUS",afinidade:"AFINIDADES",reservatorios:"RESERVATÓRIOS",config:"CONFIGURAÇÕES"};
 const DEFAULT=()=>({
 integrity:100,energy:85,armor:"integrada",form:"Celestial",selectedRitual:"bencao",
 logs:[{id:"origin",at:new Date().toISOString(),kind:"SISTEMA",text:"Nexus Aterna RP inicializado. Aguardando instruções do Port."}],
@@ -67,6 +67,7 @@ if(window.NexusRPClientUpgrade)views=window.NexusRPClientUpgrade(rp,views);
 if(window.NexusRPVoiceUpgrade)views=window.NexusRPVoiceUpgrade(rp,views);
 if(window.NexusRPAlertsUpgrade)views=window.NexusRPAlertsUpgrade(rp,views);
 if(window.NexusRPMind2Upgrade)views=window.NexusRPMind2Upgrade(rp,views);
+if(window.NexusRPMemoriesUpgrade)views=window.NexusRPMemoriesUpgrade(rp,views);
 if(window.NexusRPAffinityUpgrade)views=window.NexusRPAffinityUpgrade(rp,views);
 if(window.NexusRPReservoirsUpgrade)views=window.NexusRPReservoirsUpgrade(rp,views);
 
