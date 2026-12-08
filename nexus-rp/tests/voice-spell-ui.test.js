@@ -45,7 +45,8 @@ function boot(){
 test("Voice tab now explains AI telemetry and no longer offers web spellcasting",async()=>{
  const app=boot(),html=app.views.voz();
  assert.match(html,/VERIFICAR TELEMETRIA/);
- assert.match(html,/telemetry ai on/);
+ assert.match(html,/IA lê telemetria/);
+ assert.match(html,/F8 > Autorizações/);
  assert.doesNotMatch(html,/CONJURAÇÃO DIRETO PELO SITE|VER MAGIAS EQUIPADAS/);
  await app.ask("Nexus, Divine Smite");
  assert.equal(app.requests.at(-1).route,"/voice");
