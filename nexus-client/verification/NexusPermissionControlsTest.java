@@ -21,6 +21,10 @@ public final class NexusPermissionControlsTest {
         check(ClientConfig.allowAITelemetry,"Owner can authorize telemetry for the IA");
         NexusPermissionControls.set("telemetry",false);
         check(!ClientConfig.allowAITelemetry,"Revoking telemetry revokes Gemini access");
+        NexusPermissionControls.set("memoryPanel",true);
+        check(ClientConfig.allowMemoryPanel,"Owner authorizes website editor");
+        NexusPermissionControls.set("memoryPanel",false);
+        check(!ClientConfig.allowMemoryPanel,"Owner revokes website editor");
         NexusPermissionControls.set("chat",true);
         NexusPermissionControls.set("mind",true);
         NexusPermissionControls.set("autonomy",true);
@@ -77,7 +81,7 @@ public final class NexusPermissionControlsTest {
     }
 }
 final class ClientConfig {
-    static boolean allowChat,allowTelemetry,allowMind,allowAutonomy,allowAITelemetry;
+    static boolean allowChat,allowTelemetry,allowMind,allowAutonomy,allowAITelemetry,allowMemoryPanel;
     static String token="";
     static void save(){}
 }

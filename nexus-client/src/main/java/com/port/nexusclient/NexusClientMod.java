@@ -260,6 +260,21 @@ public class NexusClientMod {
                 NexusAwakening.report(false);return 1;
             }))
             .then(Commands.literal("memory")
+                .then(Commands.literal("panel")
+                    .then(Commands.literal("status").executes(ctx->{
+                        notifyPlayer("Memórias no site: "+
+                            (ClientConfig.allowMemoryPanel?"AUTORIZADAS":"BLOQUEADAS"));return 1;
+                    }))
+                    .then(Commands.literal("on").executes(ctx->{
+                        try{NexusPermissionControls.set("memoryPanel",true);
+                            notifyPlayer("Editor de memórias do site autorizado nesta sessão.");
+                            return 1;}
+                        catch(Exception ex){notifyPlayer(ex.getMessage());return 0;}
+                    }))
+                    .then(Commands.literal("off").executes(ctx->{
+                        NexusPermissionControls.set("memoryPanel",false);
+                        notifyPlayer("Editor de memórias bloqueado.");return 1;
+                    })))
                 .then(Commands.literal("ai")
                     .then(Commands.literal("status").executes(ctx->{
                         notifyPlayer("Compartilhar memórias relevantes com Gemini: "+
@@ -485,6 +500,18 @@ public class NexusClientMod {
                     NexusSocial.clear();ClientLink.sendHearingState();
                     notifyPlayer("Memórias sociais apagadas. Histórico legado de voz permanece preservado no PC.");
                     return 1;}))))
+            .then(Commands.literal("protocolos")
+                .executes(ctx->{
+                    Minecraft mc=Minecraft.getInstance();
+                    if(mc.player!=null)mc.setScreen(new NexusMacroScreen(null));return 1;
+                })
+                .then(Commands.literal("menu").executes(ctx->{
+                    Minecraft mc=Minecraft.getInstance();
+                    if(mc.player!=null)mc.setScreen(new NexusMacroScreen(null));return 1;
+                }))
+                .then(Commands.literal("status").executes(ctx->{
+                    notifyPlayer(NexusCombatMacro.status());return 1;
+                })))
             .then(Commands.literal("macro")
                 .then(Commands.literal("menu").executes(ctx->{
                     Minecraft mc=Minecraft.getInstance();
@@ -496,7 +523,7 @@ public class NexusClientMod {
                 }))
                 .then(Commands.literal("list").executes(ctx->{
                     var macros=NexusCombatMacro.entries();
-                    if(macros.isEmpty())notifyPlayer("Nenhuma macro de combate cadastrada.");
+                    if(macros.isEmpty())notifyPlayer("Nenhuma protocolo de combate cadastrada.");
                     for(var macro:macros)notifyPlayer(
                         (macro.enabled()?"[ON] ":"[OFF] ")+macro.spell()+
                         " | "+macro.hits()+" golpes | "+macro.windowSeconds()+
@@ -554,7 +581,7 @@ public class NexusClientMod {
                             String key=NexusMacroPhrasePolicy.interpret(spoken,
                                 NexusCombatMacro.voicePhrases());
                             notifyPlayer(key==null?"Frase não identificada. Diga Nexus + frase cadastrada.":
-                                "Frase reconhecida para macro "+key+" (sem executar).");
+                                "Frase reconhecida para protocolo "+key+" (sem executar).");
                             return 1;
                         })))
                 .then(Commands.literal("sequence").executes(ctx->{
@@ -631,7 +658,7 @@ public class NexusClientMod {
                             int count=com.mojang.brigadier.arguments.IntegerArgumentType
                                 .getInteger(ctx,"count");
                             NexusCombatMacro.setHits(count);
-                            notifyPlayer("Macro selecionada: "+count+" golpes.");
+                            notifyPlayer("Protocolo selecionada: "+count+" golpes.");
                         }catch(Exception error){notifyPlayer(error.getMessage());}
                         return 1;
                     })))
@@ -655,7 +682,7 @@ public class NexusClientMod {
                             int seconds=com.mojang.brigadier.arguments.IntegerArgumentType
                                 .getInteger(ctx,"seconds");
                             NexusCombatMacro.setWindow(seconds);
-                            notifyPlayer("Macro selecionada: "+seconds+" segundos.");
+                            notifyPlayer("Protocolo selecionada: "+seconds+" segundos.");
                         }catch(Exception error){notifyPlayer(error.getMessage());}
                         return 1;
                     })))
@@ -663,7 +690,7 @@ public class NexusClientMod {
                     .then(Commands.argument("id",StringArgumentType.word()).executes(ctx->{
                         try{
                             NexusCombatMacro.setSpell(StringArgumentType.getString(ctx,"id"));
-                            notifyPlayer("Magia da macro selecionada: "+NexusCombatMacro.spell());
+                            notifyPlayer("Magia da protocolo selecionada: "+NexusCombatMacro.spell());
                         }catch(Exception ex){notifyPlayer(ex.getMessage());}
                         return 1;
                     }))))

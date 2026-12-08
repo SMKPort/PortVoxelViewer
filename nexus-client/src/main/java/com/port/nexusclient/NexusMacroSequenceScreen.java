@@ -11,7 +11,7 @@ import java.util.List;
 final class NexusMacroSequenceScreen extends Screen {
     private static final int GOLD=0xFFE9BB68,WHITE=0xFFECE1D3,MUTED=0xFFAE9DA6;
     private final Screen parent;
-    private String message="A primeira magia identifica a macro. Edite as demais abaixo.";
+    private String message="A primeira magia identifica o protocolo. Edite as demais abaixo.";
 
     NexusMacroSequenceScreen(Screen parent){
         super(Component.literal("Nexus Aterna | Editar sequência"));
@@ -86,7 +86,7 @@ final class NexusMacroSequenceScreen extends Screen {
         g.fill(x-5,6,x+w+5,height-6,0xEF0D0A14);
         g.fill(x-5,6,x+w+5,9,GOLD);
         g.drawCenteredString(font,"NEXUS | ORDEM DAS MAGIAS",width/2,21,GOLD);
-        g.drawString(font,fit("Macro: "+NexusCombatMacro.spell(),w-14),
+        g.drawString(font,fit("Protocolo: "+NexusCombatMacro.spell(),w-14),
             x+7,44,WHITE,false);
         g.drawString(font,"Magias na sequência: "+NexusCombatMacro.sequenceSize()+"/6",
             x+7,61,MUTED,false);

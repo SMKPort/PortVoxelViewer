@@ -15,7 +15,7 @@ final class NexusMacroPhrasesScreen extends Screen {
     private String message="Fale 'Nexus, [frase]' com VoiceCast ativo. Nada é enviado ao servidor.";
 
     NexusMacroPhrasesScreen(Screen parent){
-        super(Component.literal("Nexus Aterna | Frases da macro"));
+        super(Component.literal("Nexus Aterna | Frases do protocolo"));
         this.parent=parent;
     }
     private int pane(){return Math.min(550,width-20);}
@@ -55,7 +55,7 @@ final class NexusMacroPhrasesScreen extends Screen {
                 message="Chat local "+(chat?"ligado.":"desligado.")+" Salve para aplicar.";
                 b.setMessage(Component.literal(chat?"§aCHAT LOCAL ON":"§cCHAT LOCAL OFF"));
             }).bounds(x+14+half,215,half,20).build());
-        addRenderableWidget(Button.builder(Component.literal("§6SALVAR FRASES DA MACRO"),
+        addRenderableWidget(Button.builder(Component.literal("§6SALVAR FRASES DA PROTOCOLO"),
             b->save()).bounds(x+8,247,inner,22).build());
         addRenderableWidget(Button.builder(Component.literal("VOLTAR"),b->onClose())
             .bounds(x+w-103,height-30,95,20).build());
@@ -67,7 +67,7 @@ final class NexusMacroPhrasesScreen extends Screen {
             return;
         }
         String activation=NexusCombatMacro.setVoicePhrase(trigger.getValue());
-        if(activation.startsWith("Frase já")||activation.startsWith("Outra macro")||
+        if(activation.startsWith("Frase já")||activation.startsWith("Outro protocolo")||
            activation.startsWith("Frase inválida")||activation.startsWith("Selecione")){
             message=activation;return;
         }
@@ -80,8 +80,8 @@ final class NexusMacroPhrasesScreen extends Screen {
         int x=left(),w=pane();
         g.fill(x-5,6,x+w+5,height-6,0xEF0D0A14);
         g.fill(x-5,6,x+w+5,9,GOLD);
-        g.drawCenteredString(font,"NEXUS | FRASES DO MACRO",width/2,20,GOLD);
-        g.drawString(font,shorten("Macro: "+NexusCombatMacro.spell(),w-16),
+        g.drawCenteredString(font,"NEXUS | FRASES DO PROTOCOLO",width/2,20,GOLD);
+        g.drawString(font,shorten("Protocolo: "+NexusCombatMacro.spell(),w-16),
             x+8,42,WHITE,false);
         g.drawString(font,"Você diz: Nexus, ... (ou deixe vazio para desativar)",
             x+8,61,MUTED,false);

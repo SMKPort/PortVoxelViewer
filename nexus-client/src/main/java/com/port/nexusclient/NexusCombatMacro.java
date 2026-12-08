@@ -98,7 +98,7 @@ final class NexusCombatMacro {
     }
     private static Running running;
     private static long lastAnyCastAt=-1,lastInfoAt;
-    private static String lastOutcome="Macros desligadas. Use F8 > Combate > Configurar Macros.";
+    private static String lastOutcome="Protocolos desligados. Use F8 > Combate > Configurar Protocolos.";
 
     private NexusCombatMacro(){}
 
@@ -113,7 +113,7 @@ final class NexusCombatMacro {
             Settings incoming;
             if(schema==1){
                 Legacy saved=JSON.fromJson(source,Legacy.class);
-                if(saved==null)throw new IllegalStateException("Macro antiga inválida.");
+                if(saved==null)throw new IllegalStateException("Protocolo antigo inválida.");
                 incoming=new Settings();
                 Macro migrated=new Macro();
                 migrated.spell=saved.spell;
@@ -126,7 +126,7 @@ final class NexusCombatMacro {
                 Path backup=FILE.resolveSibling("nexus-combat-macros-v1-backup.json");
                 if(!Files.exists(backup))
                     Files.copy(FILE,backup,StandardCopyOption.COPY_ATTRIBUTES);
-                lastOutcome="Macro anterior migrada. Configurações preservadas.";
+                lastOutcome="Protocolo anterior migrado. Configurações preservadas.";
             }else if(schema==2||schema==3||schema==4||schema==5){
                 incoming=JSON.fromJson(source,Settings.class);
                 if(schema<5){
@@ -141,7 +141,7 @@ final class NexusCombatMacro {
             config=incoming;
         }catch(Exception error){
             config=new Settings();readOnly=true;
-            lastOutcome="Arquivo de macros inválido. Original preservado; automação bloqueada.";
+            lastOutcome="Arquivo de protocolos inválido. Original preservado; automação bloqueada.";
         }
     }
     private static void validate(Settings value){
@@ -169,7 +169,7 @@ final class NexusCombatMacro {
                 throw new IllegalArgumentException("Frase de ativação inválida.");
             if(!NexusMacroPhrasePolicy.validAnnouncement(macro.startPhrase)||
                !NexusMacroPhrasePolicy.validAnnouncement(macro.finishPhrase))
-                throw new IllegalArgumentException("Anúncio de macro inválido.");
+                throw new IllegalArgumentException("Anúncio de protocolo inválido.");
             macro.voicePhrase=NexusMacroPhrasePolicy.activation(macro.voicePhrase);
             macro.startPhrase=NexusMacroPhrasePolicy.announcement(macro.startPhrase);
             macro.finishPhrase=NexusMacroPhrasePolicy.announcement(macro.finishPhrase);
@@ -191,7 +191,7 @@ final class NexusCombatMacro {
             catch(AtomicMoveNotSupportedException error){
                 Files.move(tmp,FILE,StandardCopyOption.REPLACE_EXISTING);
             }
-        }catch(Exception error){throw new IllegalStateException("Erro ao salvar macros.",error);}
+        }catch(Exception error){throw new IllegalStateException("Erro ao salvar protocolos.",error);}
     }
     private static Macro selected(){
         if(config==null)return null;
@@ -243,10 +243,10 @@ final class NexusCombatMacro {
             return lastOutcome="Equipe a magia no Iron's Spells antes de cadastrá-la.";
         if(find(normalized)!=null){
             config.selectedSpell=normalized;save();
-            return lastOutcome="Macro existente selecionada: "+normalized+".";
+            return lastOutcome="Protocolo existente selecionado: "+normalized+".";
         }
         if(config.macros.size()>=NexusMacroRosterPolicy.MAX_MACROS)
-            return lastOutcome="Limite de "+NexusMacroRosterPolicy.MAX_MACROS+" macros.";
+            return lastOutcome="Limite de "+NexusMacroRosterPolicy.MAX_MACROS+" protocolos.";
         Macro added=new Macro();
         added.spell=normalized;
         added.sequence=new ArrayList<>(List.of(normalized));
@@ -254,25 +254,25 @@ final class NexusCombatMacro {
         config.selectedSpell=normalized;
         reset();
         save();
-        return lastOutcome="Macro adicionada: "+normalized+". Ative separadamente.";
+        return lastOutcome="Protocolo adicionado: "+normalized+". Ative separadamente.";
     }
     static synchronized String selectSpell(String id){
         load();
-        if(find(id)==null)return lastOutcome="Macro não cadastrada: "+id;
+        if(find(id)==null)return lastOutcome="Protocolo não cadastrado: "+id;
         config.selectedSpell=id;save();
-        return lastOutcome="Macro selecionada: "+id;
+        return lastOutcome="Protocolo selecionado: "+id;
     }
     static synchronized String removeSpell(String id){
         load();
         if(readOnly)return lastOutcome;
         Macro existing=find(id);
-        if(existing==null)return lastOutcome="Macro não encontrada.";
+        if(existing==null)return lastOutcome="Protocolo não encontrado.";
         config.macros.remove(existing);
         STATES.remove(id);
         if(id.equals(config.selectedSpell))
             config.selectedSpell=config.macros.isEmpty()?"":config.macros.getFirst().spell;
         reset();save();
-        return lastOutcome="Macro removida: "+id+".";
+        return lastOutcome="Protocolo removido: "+id+".";
     }
     static synchronized int hits(){
         load();Macro m=selected();return m==null?DEFAULT_HITS:m.hits;
@@ -293,7 +293,7 @@ final class NexusCombatMacro {
     static synchronized String lastOutcome(){load();return lastOutcome;}
     static synchronized String status(){
         load();
-        return "Macros "+enabledCount()+"/"+config.macros.size()+
+        return "Protocolos "+enabledCount()+"/"+config.macros.size()+
             " ativas | Selecionada: "+(spell().isBlank()?"nenhuma":spell())+
             " | "+hits()+" golpes em "+windowSeconds()+
             "s | intervalo "+intervalSeconds()+"s | "+lastOutcome;
@@ -309,10 +309,10 @@ final class NexusCombatMacro {
         load();
         if(readOnly)return lastOutcome;
         Macro current=selected();
-        if(current==null)return lastOutcome="Selecione uma macro primeiro.";
+        if(current==null)return lastOutcome="Selecione um protocolo primeiro.";
         String normalized=spellId==null?"":spellId.toLowerCase(Locale.ROOT).trim();
         if(!NexusMacroSequencePolicy.canAppend(normalized,current.sequence,candidates()))
-            return lastOutcome="Magia não equipada, duplicada ou limite de 6 por macro.";
+            return lastOutcome="Magia não equipada, duplicada ou limite de 6 por protocolo.";
         current.sequence.add(normalized);
         reset();save();
         return lastOutcome="Adicionada à sequência de "+current.spell+": "+normalized+
@@ -323,7 +323,7 @@ final class NexusCombatMacro {
         if(readOnly)return lastOutcome;
         Macro current=selected();
         if(current==null||!NexusMacroSequencePolicy.canRemove(spellId,current.sequence))
-            return lastOutcome="Selecione uma magia extra (não a primeira da macro).";
+            return lastOutcome="Selecione uma magia extra (não a primeira do protocolo).";
         current.sequence.remove(spellId);
         reset();save();
         return lastOutcome="Removida da sequência: "+spellId;
@@ -332,7 +332,7 @@ final class NexusCombatMacro {
         load();
         if(readOnly)return lastOutcome;
         Macro current=selected();
-        if(current==null||direction==0)return lastOutcome="Selecione uma macro e direção.";
+        if(current==null||direction==0)return lastOutcome="Selecione um protocolo e direção.";
         int from=current.sequence.indexOf(spellId),to=from+direction;
         if(from<1||to<1||to>=current.sequence.size())
             return lastOutcome="Primeira magia fixa. Reordene apenas magias extras.";
@@ -359,14 +359,14 @@ final class NexusCombatMacro {
         load();
         if(readOnly)return lastOutcome;
         Macro macro=selected();
-        if(macro==null)return lastOutcome="Selecione uma macro.";
+        if(macro==null)return lastOutcome="Selecione um protocolo.";
         String phrase=NexusMacroPhrasePolicy.activation(text);
         if(!phrase.isBlank()&&!NexusMacroPhrasePolicy.validActivation(phrase))
             return lastOutcome="Frase inválida (4 a 55 caracteres, sem comandos reservados).";
         if(!phrase.isBlank()){
             for(Macro other:config.macros)
                 if(other!=macro&&phrase.equals(NexusMacroPhrasePolicy.activation(other.voicePhrase)))
-                    return lastOutcome="Outra macro já utiliza essa frase.";
+                    return lastOutcome="Outro protocolo já utiliza essa frase.";
             Minecraft mc=Minecraft.getInstance();
             if(mc.player!=null){
                 var spellCommands=NexusVoiceGrammar.phrases(
@@ -378,14 +378,14 @@ final class NexusCombatMacro {
         }
         macro.voicePhrase=phrase;save();
         return lastOutcome=phrase.isBlank()?"Frase de voz removida.":
-            "Fale 'Nexus, "+phrase+"' para ativar esta macro com VoiceCast ligado.";
+            "Fale 'Nexus, "+phrase+"' para ativar esto protocolo com VoiceCast ligado.";
     }
     static synchronized String setAnnouncements(String start,String finish,
                                                  boolean hud,boolean chat){
         load();
         if(readOnly)return lastOutcome;
         Macro macro=selected();
-        if(macro==null)return lastOutcome="Selecione uma macro.";
+        if(macro==null)return lastOutcome="Selecione um protocolo.";
         if(!NexusMacroPhrasePolicy.validAnnouncement(start)||
             !NexusMacroPhrasePolicy.validAnnouncement(finish))
             return lastOutcome="Cada mensagem deve ter até 160 caracteres.";
@@ -413,19 +413,19 @@ final class NexusCombatMacro {
             return "Ative o VoiceCast (F6) antes de usar frases.";
         if(macro==null||!macro.enabled||macro.voicePhrase.isBlank()||
            !NexusMacroPhrasePolicy.activation(spoken).equals(macro.voicePhrase))
-            return "Macro não autorizada ou frase de ativação alterada.";
+            return "Protocolo não autorizado ou frase de ativação alterada.";
         if(mc.player==null||mc.level==null||mc.screen!=null||
            !mc.player.isAlive()||mc.player.isSpectator()||!mc.isWindowActive())
-            return "Não é possível ativar macro neste momento.";
+            return "Não é possível ativar protocolo neste momento.";
         if(NexusAwakening.blockOffense(mc.player))
-            return "Protocolo de proteção ativo: macro ofensiva suspensa até a recuperação.";
-        if(running!=null)return "Uma sequência de macro já está em andamento.";
+            return "Protocolo de proteção ativo: protocolo ofensivo suspensa até a recuperação.";
+        if(running!=null)return "Uma sequência de protocolo já está em andamento.";
         if(!NexusMacroRosterPolicy.mayTrigger(now,lastAnyCastAt,SHARED_GAP_MS))
-            return "Aguarde o intervalo de segurança entre macros.";
+            return "Aguarde o intervalo de segurança entre protocolos.";
         if(NexusVoiceCasting.clientIsCasting())
-            return "Conjuração em andamento. Aguarde para iniciar a macro.";
+            return "Conjuração em andamento. Aguarde para iniciar o protocolo.";
         if(!candidates().contains(macro.spell))
-            return "A primeira magia da macro precisa estar equipada.";
+            return "A primeira magia do protocolo precisa estar equipada.";
         // Voice macros may cast while aiming at a creature, but don't require a
         // successful melee hit. Server determines valid spell targets as usual.
         LivingEntity target=null;
@@ -437,7 +437,7 @@ final class NexusCombatMacro {
         pending=null;
         running=new Running(macro,target,mc.player,now);
         announce(macro,macro.startPhrase);
-        lastOutcome="Macro ativada por voz: "+macro.spell+".";
+        lastOutcome="Protocolo ativado por voz: "+macro.spell+".";
         runSequence(mc.player,now);
         return lastOutcome;
     }
@@ -474,7 +474,7 @@ final class NexusCombatMacro {
         if(!on){
             for(Macro macro:config.macros)macro.enabled=false;
             reset();save();
-            lastOutcome="Todas as macros desligadas.";
+            lastOutcome="Todos os protocolos desligadas.";
             return;
         }
         setSelectedEnabled(true);
@@ -497,7 +497,7 @@ final class NexusCombatMacro {
         load();
         if(amount<2||amount>6)throw new IllegalArgumentException("Use de 2 a 6 golpes.");
         Macro macro=selected();
-        if(macro==null)throw new IllegalStateException("Cadastre uma macro primeiro.");
+        if(macro==null)throw new IllegalStateException("Cadastre um protocolo primeiro.");
         macro.hits=amount;reset();save();
         lastOutcome="Combo de "+macro.spell+" definido para "+amount+" golpes.";
     }
@@ -505,7 +505,7 @@ final class NexusCombatMacro {
         load();
         if(seconds<2||seconds>10)throw new IllegalArgumentException("Use de 2 a 10s.");
         Macro macro=selected();
-        if(macro==null)throw new IllegalStateException("Cadastre uma macro primeiro.");
+        if(macro==null)throw new IllegalStateException("Cadastre um protocolo primeiro.");
         macro.windowSeconds=seconds;reset();save();
         lastOutcome="Janela de "+macro.spell+": "+seconds+" segundos.";
     }
@@ -514,7 +514,7 @@ final class NexusCombatMacro {
         if(!NexusMacroSequencePolicy.validInterval(seconds))
             throw new IllegalArgumentException("Intervalo: 2 a 30 segundos.");
         Macro current=selected();
-        if(current==null)throw new IllegalStateException("Cadastre uma macro primeiro.");
+        if(current==null)throw new IllegalStateException("Cadastre um protocolo primeiro.");
         current.intervalSeconds=seconds;
         reset();save();
         lastOutcome="Intervalo entre as magias de "+current.spell+
@@ -533,14 +533,14 @@ final class NexusCombatMacro {
         if(!candidates().contains(normalized))
             throw new IllegalStateException("Equipe a magia no Iron's Spells primeiro.");
         if(!macro.spell.equals(normalized)&&find(normalized)!=null)
-            throw new IllegalArgumentException("Esta magia já tem uma macro.");
+            throw new IllegalArgumentException("Esta magia já tem um protocolo.");
         String old=macro.spell;
         macro.spell=normalized;
         macro.sequence.set(0,normalized);
         config.selectedSpell=normalized;
         STATES.remove(old);
         reset();save();
-        lastOutcome="Macro alterada de "+old+" para "+normalized+".";
+        lastOutcome="Protocolo alterado de "+old+" para "+normalized+".";
     }
 
     static synchronized void reset(){
@@ -567,7 +567,7 @@ final class NexusCombatMacro {
         Minecraft mc=Minecraft.getInstance();
         if(mc.player!=null&&NexusAwakening.blockOffense(mc.player)){
             if(running!=null){
-                lastOutcome="Macro interrompida pelo protocolo de proteção da vida.";
+                lastOutcome="Protocolo interrompido pelo protocolo de proteção da vida.";
                 NexusCombatHud.show("macro",lastOutcome);
             }
             reset();
@@ -654,12 +654,12 @@ final class NexusCombatMacro {
         if(task.index>=task.spells.size()){
             announceRunning(true);
             running=null;
-            lastOutcome="Macro "+task.macroKey+": todas as "+task.spells.size()+
+            lastOutcome="Protocolo "+task.macroKey+": todas as "+task.spells.size()+
                 " conjurações solicitadas ao servidor.";
             NexusCombatHud.show("macro",lastOutcome);
         }else{
             task.notBefore=now+task.intervalMillis;
-            lastOutcome="Macro "+task.macroKey+": "+task.index+"/"+
+            lastOutcome="Protocolo "+task.macroKey+": "+task.index+"/"+
                 task.spells.size()+" solicitada(s). Próxima: "+
                 task.spells.get(task.index)+".";
             NexusCombatHud.show("macro",lastOutcome);
@@ -684,11 +684,11 @@ final class NexusCombatMacro {
                 "io.redspace.ironsspellbooks.network.casting.QuickCastPacket");
             Object payload=packetType.getConstructor(int.class).newInstance(chosen.slot());
             PacketDistributor.sendToServer((CustomPacketPayload)payload);
-            lastOutcome="Macro: "+spellId+" solicitado ao servidor.";
+            lastOutcome="Protocolo: "+spellId+" solicitado ao servidor.";
             NexusCombatHud.show("macro",lastOutcome);
             return true;
         }catch(Throwable error){
-            lastOutcome="Macro não conseguiu solicitar "+spellId+".";
+            lastOutcome="Protocolo não conseguiu solicitar "+spellId+".";
             NexusCombatHud.show("macro",lastOutcome);return false;
         }
     }

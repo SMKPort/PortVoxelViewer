@@ -17,6 +17,7 @@ public final class NexusPermissionsSmokeTest {
         ClientConfig.allowGeminiMemory=false;
         ClientConfig.allowWebCasting=false;
         ClientConfig.allowAITelemetry=false;
+        ClientConfig.allowMemoryPanel=false;
         NexusAutoMana.enabled=false;
         NexusHearing.consent=true;
         NexusHearing.plasmoReady=true;
@@ -80,6 +81,7 @@ public final class NexusPermissionsSmokeTest {
         NexusAutoMana.enabled=true;
         ClientConfig.allowWebCasting=true;
         ClientConfig.allowAITelemetry=true;
+        ClientConfig.allowMemoryPanel=true;
         NexusBlessing.enabled=true;
         NexusCombatMacro.active=true;
         NexusArcaneTravel.pending=true;
@@ -99,6 +101,8 @@ public final class NexusPermissionsSmokeTest {
             "Global off must revoke low mana and remote website casting.");
         check(!ClientConfig.allowAITelemetry,
             "Global off must revoke Gemini telemetry consent.");
+        check(!ClientConfig.allowMemoryPanel,
+            "Global off must revoke website memory editing.");
         check(!NexusBlessing.enabled,"Global off must stop automatic Blessing renewals.");
         check(!NexusVoiceCasting.on,"Disable everything closes the local microphone.");
         check(!ClientConfig.allowGeminiMemory,
@@ -141,7 +145,7 @@ public final class NexusPermissionsSmokeTest {
 
 /* Minimal fakes for controller-only tests. Do not compile these with the mod. */
 final class ClientConfig {
-    static boolean allowChat, allowTelemetry, allowMind, allowAutonomy, allowGeminiMemory, allowWebCasting, allowAITelemetry;
+    static boolean allowChat, allowTelemetry, allowMind, allowAutonomy, allowGeminiMemory, allowWebCasting, allowAITelemetry, allowMemoryPanel;
     static void save() {}
 }
 final class ClientLink {

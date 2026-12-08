@@ -83,6 +83,7 @@ final class ClientLink {
                 ClientConfig.allowChat=false;ClientConfig.allowTelemetry=false;
                 ClientConfig.allowWebCasting=false;
                 ClientConfig.allowAITelemetry=false;
+                ClientConfig.allowMemoryPanel=false;
                 ClientConfig.allowGeminiMemory=false;
                 ClientConfig.save();reset();
                 NexusClientMod.notifyPlayer("Vinculado! Ative /nexusclient chat on e /nexusclient telemetry on se desejar.");
@@ -312,6 +313,7 @@ final class ClientLink {
         JsonObject payload=job.getAsJsonObject("payload");
         String output="";String error="";boolean success=false;
         JsonArray memoryContext=null;
+        int memoryTotal=-1;
         try{
             if("chat".equals(kind)){
                 output=chat(payload.get("message").getAsString(),
@@ -338,6 +340,39 @@ final class ClientLink {
                     }
                     output="Consulta de memórias autorizada: "+memoryContext.size()+" lembranças relevantes.";
                 }else output="Memórias privadas: Gemini sem autorização de consulta.";
+                success=true;
+            }else if("owner_memory_list".equals(kind)){
+                if(!ClientConfig.allowMemoryPanel)
+                    throw new IllegalStateException("Autorize o editor em /nexusclient memory panel on.");
+                int offset=payload.has("offset")?payload.get("offset").getAsInt():0;
+                int limit=payload.has("limit")?payload.get("limit").getAsInt():40;
+                if(offset<0||offset>200||limit<1||limit>40)
+                    throw new IllegalArgumentException("Página de memórias inválida.");
+                var notes=NexusOwnerMemories.list();
+                memoryContext=new JsonArray();
+                for(var note:notes.stream().skip(offset).limit(limit).toList()){
+                    JsonObject item=new JsonObject();
+                    item.addProperty("id",note.id);
+                    item.addProperty("topic",note.topic);
+                    item.addProperty("text",note.text);
+                    item.addProperty("updatedAt",note.updatedAt);
+                    memoryContext.add(item);
+                }
+                memoryTotal=notes.size();
+                output="Consulta autorizada de "+memoryContext.size()+" memórias.";
+                success=true;
+            }else if("owner_memory_edit".equals(kind)){
+                if(!ClientConfig.allowMemoryPanel)
+                    throw new IllegalStateException("Autorize o editor em /nexusclient memory panel on.");
+                String actionName=payload.get("action").getAsString();
+                if("save".equals(actionName)){
+                    var saved=NexusOwnerMemories.save(payload.get("id").getAsLong(),
+                        payload.get("topic").getAsString(),payload.get("text").getAsString());
+                    output="Memória #"+saved.id+" salva no Minecraft.";
+                }else if("delete".equals(actionName)){
+                    NexusOwnerMemories.delete(payload.get("id").getAsLong());
+                    output="Memória apagada do arquivo local.";
+                }else throw new IllegalArgumentException("Ação de memória não reconhecida.");
                 success=true;
             }else if("mind_settings".equals(kind)){
                 NexusSocial.configure(payload.getAsJsonObject("social"));
@@ -397,6 +432,7 @@ final class ClientLink {
         ack.addProperty("id",id);ack.addProperty("success",success);
         ack.addProperty("output",output);ack.addProperty("error",error);
         if(memoryContext!=null)ack.add("memories",memoryContext);
+        if(memoryTotal>=0)ack.addProperty("total",memoryTotal);
         post("/api/client/ack",ack,true).exceptionally(err -> null);
     }
 

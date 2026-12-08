@@ -21,7 +21,7 @@ final class NexusHubScreen extends Screen {
             addRenderableWidget(NexusMenuButton.make(x+8,y+7,w-16,step-4,
                 "◉  VOZ DO NEXUS   /   SPELLCAST",b->NexusMenuTheme.open(minecraft,"voz")));
             addRenderableWidget(NexusMenuButton.make(x+8,y+7+step,w-16,step-4,
-                "✦  FEITIÇOS   /   MACROS",b->NexusMenuTheme.open(minecraft,"feiticos")));
+                "✦  FEITIÇOS   /   PROTOCOLOS",b->NexusMenuTheme.open(minecraft,"feiticos")));
             addRenderableWidget(NexusMenuButton.make(x+8,y+7+2*step,w-16,step-4,
                 "⚡  AUTOMAÇÃO   /   MANA BAIXA",b->NexusMenuTheme.open(minecraft,"automacao")));
         }else{
@@ -58,7 +58,7 @@ final class NexusHubScreen extends Screen {
                 "Converse pelo site e",
                 "consulte telemetrias reais.");
             tile(g,x+tile+gap,y,tile,180,"✦","FEITIÇOS",
-                "Iron's Spells, macros",
+                "Iron's Spells, protocolos",
                 "e conjuração offline.");
             tile(g,x+2*(tile+gap),y,w-2*(tile+gap),180,"⚡","AUTOMAÇÃO",
                 "Gatilho de mana baixa",

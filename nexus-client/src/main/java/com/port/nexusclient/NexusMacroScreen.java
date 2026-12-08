@@ -17,7 +17,7 @@ final class NexusMacroScreen extends Screen {
     private String message="Adicione magias equipadas e configure o combo de cada uma.";
 
     NexusMacroScreen(Screen parent){
-        super(Component.literal("Nexus Aterna | Macros Arcanas"));
+        super(Component.literal("Nexus Aterna | Protocolos Arcanas"));
         this.parent=parent;
     }
     private int left(){return (width-Math.min(550,width-20))/2;}
@@ -31,14 +31,14 @@ final class NexusMacroScreen extends Screen {
     }
     @Override protected void init(){
         int x=left(),w=pane(),half=(w-22)/2;
-        addRenderableWidget(Button.builder(Component.literal("§6+ ADICIONAR MACRO"),
+        addRenderableWidget(Button.builder(Component.literal("§6+ ADICIONAR PROTOCOLO"),
             b->minecraft.setScreen(new NexusMacroPickerScreen(parent)))
             .bounds(x+7,49,half,21).build());
         addRenderableWidget(Button.builder(Component.literal("§cDESLIGAR TODAS"),
             b->{
                 try{
                     NexusCombatMacro.setEnabled(false);
-                    message="Todas as macros desativadas.";
+                    message="Todos os protocolos desativadas.";
                     rebuildWidgets();
                 }catch(Exception error){message=error.getMessage();}
             }).bounds(x+13+half,49,half,21).build());
@@ -66,7 +66,7 @@ final class NexusMacroScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal(NexusCombatMacro.selectedEnabled()?
                 "§aATIVA (DESLIGAR)":"§cDESLIGADA (LIGAR)"),b->toggle())
                 .bounds(x+7,231,half,21).build());
-            addRenderableWidget(Button.builder(Component.literal("§6+ MAGIA NESTA MACRO"),
+            addRenderableWidget(Button.builder(Component.literal("§6+ MAGIA NESTA PROTOCOLO"),
                 b->minecraft.setScreen(new NexusMacroPickerScreen(parent,true)))
                 .bounds(x+13+half,231,half,21).build());
             addRenderableWidget(Button.builder(Component.literal("− GOLPE"),
@@ -85,7 +85,7 @@ final class NexusMacroScreen extends Screen {
                 addRenderableWidget(Button.builder(Component.literal("§6FRASES / VOZ"),
                     b->minecraft.setScreen(new NexusMacroPhrasesScreen(parent)))
                     .bounds(x+14+third,347,third,20).build());
-                addRenderableWidget(Button.builder(Component.literal("§cREMOVER MACRO"),
+                addRenderableWidget(Button.builder(Component.literal("§cREMOVER PROTOCOLO"),
                     b->remove()).bounds(x+21+2*third,347,third,20).build());
             }
         }
@@ -120,7 +120,7 @@ final class NexusMacroScreen extends Screen {
         if(!id.equals(removeConfirmSpell)||now>removeConfirmUntil){
             removeConfirmUntil=now+10_000L;
             removeConfirmSpell=id;
-            message="Clique novamente em REMOVER MACRO para confirmar: "+id;
+            message="Clique novamente em REMOVER PROTOCOLO para confirmar: "+id;
             return;
         }
         message=NexusCombatMacro.removeSpell(id);
@@ -133,11 +133,11 @@ final class NexusMacroScreen extends Screen {
     @Override public void render(GuiGraphics g,int mx,int my,float partialTick){
         int x=left(),w=pane();
         NexusMenuTheme.frame(g,x-5,6,w+10,height-12);
-        g.drawCenteredString(font,"NEXUS ATERNA | MACROS ARCANAS",width/2,20,GOLD);
+        g.drawCenteredString(font,"NEXUS ATERNA | PROTOCOLOS ARCANAS",width/2,20,GOLD);
         g.drawString(font,"Ativas: "+NexusCombatMacro.enabledCount()+"/"+
             NexusCombatMacro.entries().size()+" (limite 8)",x+7,77,WHITE,false);
         if(NexusCombatMacro.entries().isEmpty())
-            g.drawString(font,"Nenhuma macro. Clique em + ADICIONAR MACRO.",
+            g.drawString(font,"Nenhum protocolo. Clique em + ADICIONAR PROTOCOLO.",
                 x+7,110,MUTED,false);
         g.drawString(font,"Página "+(page+1)+"/"+pages(),x+104,195,MUTED,false);
         if(!NexusCombatMacro.spell().isBlank()){

@@ -18,6 +18,7 @@ final class NexusPermissionControls {
             case "private" -> NexusPrivateMind.enabled();
             case "privateProactive" -> NexusPrivateMind.autonomous();
             case "privateMemory" -> NexusPrivateMind.memoryEnabled();
+            case "memoryPanel" -> ClientConfig.allowMemoryPanel;
             case "privateFreedom" -> NexusPrivateMind.freedomEnabled();
             case "magic" -> NexusArcaneSensor.settingEnabled();
             case "combatHud" -> NexusHudSettings.get("combat").enabled;
@@ -67,6 +68,11 @@ final class NexusPermissionControls {
             }
             case "private" -> NexusPrivateMind.enable(on);
             case "privateProactive" -> NexusPrivateMind.setProactive(on);
+            case "memoryPanel" -> {
+                if(on&&ClientConfig.token.isBlank())
+                    throw new IllegalStateException("Pareie o Nexus Client antes de liberar a edição pelo site.");
+                ClientConfig.allowMemoryPanel=on;
+            }
             case "privateMemory" -> {
                 // Unlike the legacy memory-off chat command, this only stops
                 // future writes. A permission menu must not silently erase data.

@@ -18,7 +18,7 @@ final class NexusSpellScreen extends Screen {
         int x=l.mainX(),y=l.bodyY(),w=l.mainWidth(),h=l.bodyHeight();
         int half=(w-25)/2;
         addRenderableWidget(NexusMenuButton.make(x+8,y+42,half,27,
-            "✦ MACROS DE COMBATE",
+            "✦ PROTOCOLOS DE COMBATE",
             b->minecraft.setScreen(new NexusMacroScreen(this))));
         addRenderableWidget(NexusMenuButton.make(x+16+half,y+42,half,27,
             "MAGIAS DE MANUTENÇÃO",
@@ -45,7 +45,7 @@ final class NexusSpellScreen extends Screen {
     @Override public boolean isPauseScreen(){return false;}
     @Override public void render(GuiGraphics g,int mx,int my,float partialTick){
         var l=layout();
-        NexusMenuTheme.shell(g,l,"FEITIÇOS","IRONS SPELLS / MACROS / COMANDOS");
+        NexusMenuTheme.shell(g,l,"FEITIÇOS","IRONS SPELLS / PROTOCOLOS / COMANDOS");
         int x=l.mainX(),y=l.bodyY(),w=l.mainWidth(),h=l.bodyHeight();
         NexusMenuTheme.section(g,x,y,w,Math.min(h,80));
         g.drawString(font,"Feitiços disponíveis no cliente: "+(minecraft.player==null?0:

@@ -21,6 +21,7 @@ final class ClientConfig {
     static boolean allowMind = false;
     static boolean allowAutonomy = false;
     static boolean allowGeminiMemory = false; // Manual, explicit opt-in only
+    static boolean allowMemoryPanel = false; // Session-only consent for owner website editor
 
     static void load() {
         if (!Files.isRegularFile(PATH)) return;

@@ -15,13 +15,13 @@ final class NexusMacroPickerScreen extends Screen {
     private final Screen parent;
     private final boolean appendToMacro;
     private int page;
-    private String message="Escolha uma magia equipada. A macro começa desligada.";
+    private String message="Escolha uma magia equipada. A protocolo começa desligada.";
     NexusMacroPickerScreen(Screen parent){
         this(parent,false);
     }
     NexusMacroPickerScreen(Screen parent,boolean appendToMacro){
         super(Component.literal(appendToMacro?
-            "Nexus Aterna | Adicionar magia ao combo":"Nexus Aterna | Adicionar macro"));
+            "Nexus Aterna | Adicionar magia ao combo":"Nexus Aterna | Adicionar protocolo"));
         this.parent=parent;
         this.appendToMacro=appendToMacro;
     }
@@ -75,7 +75,7 @@ final class NexusMacroPickerScreen extends Screen {
         g.fill(x-5,6,x+w+5,height-6,0xEF0D0A14);
         g.fill(x-5,6,x+w+5,9,GOLD);
         g.drawCenteredString(font,appendToMacro?
-            "+ MAGIA NA SEQUÊNCIA":" + ADICIONAR MACRO DE COMBATE",
+            "+ MAGIA NA SEQUÊNCIA":" + ADICIONAR PROTOCOLO DE COMBATE",
             width/2,20,GOLD);
         g.drawString(font,appendToMacro?
             "Selecione a próxima magia. A ordem será preservada.":

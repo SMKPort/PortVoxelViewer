@@ -27,6 +27,7 @@ final class NexusPermissionsScreen extends Screen {
         new Entry("voiceCasting","Conjuração offline"),new Entry("autoHeal","Cura automática")
     };
     private static final Entry[] MEMORIES={
+        new Entry("memoryPanel","Memórias no site"),
         new Entry("privateMemory","Memória privada"),new Entry("privateFreedom","Livre-arbítrio RP"),
         new Entry("diary","Diário narrativo"),new Entry("protection","Proteção contextual"),
         new Entry("share","Compartilhar no painel")
@@ -132,7 +133,7 @@ final class NexusPermissionsScreen extends Screen {
                     .bounds(x+16+2*third,220,third,20).build());
             }
             if(height>=320){
-                addRenderableWidget(Button.builder(Component.literal("§6CONFIGURAR MACROS"),
+                addRenderableWidget(Button.builder(Component.literal("§6PROTOCOLOS DE COMBATE"),
                     button->minecraft.setScreen(new NexusMacroScreen(this)))
                     .bounds(x+6,250,half,20).build());
                 addRenderableWidget(Button.builder(Component.literal("§6+ MAGIAS | MANUTENÇÃO AUTOMÁTICA"),

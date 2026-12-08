@@ -56,6 +56,7 @@ final class NexusPermissions {
         ClientConfig.allowAutonomy = false;
         ClientConfig.allowGeminiMemory = false; // Revoke cloud sharing, do not delete memory file.
         ClientConfig.allowAITelemetry=false; // Revoke consent for real-time AI readings.
+        ClientConfig.allowMemoryPanel=false; // Revoke remote edits on global off.
         ClientConfig.save();
         ClientLink.resetTelemetryBaseline();
         NexusMind.resetSession();
