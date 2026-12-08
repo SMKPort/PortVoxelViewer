@@ -19,9 +19,9 @@
     {name:"Alertas do Nexus",detail:"Configurar notificações",route:"alertas",tags:"avisos"},
     {name:"Eventos do jogo",detail:"Registros observáveis do cliente",route:"eventos",tags:"historico"},
     {name:"Configurações",detail:"Conexão e permissões",route:"config",tags:"seguranca"},
-    {name:"Nexus 4.0 no jogo",detail:"Copiar comando para abrir a central do mod",copy:"/nexusclient awakening status",tags:"4.0 contexto"},
-    {name:"Situação atual no jogo",detail:"Copiar comando de diagnóstico do mod",copy:"/nexusclient situacao",tags:"vida mana contextual"},
-    {name:"Protocolos de Combate",detail:"Consultar sequências automáticas no mod",copy:"/nexusclient protocolos status",tags:"combate sequencias automacoes"}
+    {name:"Autorizações do mod (F8)",detail:"Abra F8 > Autorizações dentro do Minecraft",route:"cliente",tags:"permissoes menu privacidade"},
+    {name:"Protocolos de Combate",detail:"No Minecraft: F8 > Autorizações > Combate",route:"cliente",tags:"combate sequencias automacoes"},
+    {name:"Atalho de emergência do menu",detail:"Comando opcional caso a tecla F8 não funcione",copy:"/nexusclient menu",tags:"atalho recuperacao"}
   ];
 
   let matches=entries.slice(),selected=0,lastFocus=null,toastTimer=null;

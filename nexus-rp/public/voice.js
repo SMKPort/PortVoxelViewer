@@ -54,14 +54,13 @@ window.NexusRPVoiceUpgrade=function(rp,views){
         '<div class="divider"></div>'+
         '<label class="field inline"><input type="checkbox" data-voice-option="continuous" '+(settings.continuous?"checked":"")+'><span>Conversa contínua (não repetir “Nexus” por até 2 minutos entre falas)</span></label>'+
         '<label class="field inline"><input type="checkbox" data-voice-option="remember" '+(settings.remember?"checked":"")+'><span>Lembrar conversa neste navegador após fechar a página</span></label>'+ 
-        '<label class="field inline"><input type="checkbox" data-voice-option="useMemories" '+(settings.useMemories?"checked":"")+'><span>Consultar memórias do Minecraft no Gemini (precisa de /nexusclient memory ai on)</span></label>'+ 
+        '<label class="field inline"><input type="checkbox" data-voice-option="useMemories" '+(settings.useMemories?"checked":"")+'><span>Consultar memórias relevantes do Minecraft no Gemini (F8 > Autorizações > Memórias > Memórias para IA)</span></label>'+ 
         '<p class="hint">Envia apenas até seis lembranças relevantes por pergunta. Não armazena o arquivo completo de memórias na Render.</p>'+
         '<div class="voice-ai-state" id="voiceAIStatus"><strong>'+status+'</strong><small>'+(aiInfo?.model?E(aiInfo.model):"Gemini via Render")+'</small></div>'+
         '<div class="buttons">'+button("check","VERIFICAR IA","ghost")+button("clear","LIMPAR CONVERSA","ghost")+'</div>'+
         '<div class="divider"></div>'+
         '<h3>TELEMETRIA DO MINECRAFT PARA IA</h3>'+
-        '<p class="hint">Ative no jogo <code>/nexusclient telemetry on</code> e '+
-        '<code>/nexusclient telemetry ai on</code>. A IA recebe leituras reais quando você conversar. '+
+        '<p class="hint">No jogo, abra F8 > Autorizações. Ative Telemetria do jogo (Geral) e IA lê telemetria (IA). A IA recebe leituras reais quando você conversar. '+
         'Nada é enviado ao Gemini continuamente, só nas suas perguntas.</p>'+
         '<div class="buttons">'+button("telemetry","VERIFICAR TELEMETRIA","gold")+'</div>'+
         (telemetryError?'<p class="hint voice-error">'+E(telemetryError)+'</p>':"")+
@@ -89,7 +88,7 @@ window.NexusRPVoiceUpgrade=function(rp,views){
         '<p class="hint">Pedidos de aplicação, consulta de saldos e avisos de falta de recursos são interpretados pela Voz do Nexus. Os níveis são guardados na aba Reservatórios Arcanos deste navegador.</p>'+
         '<p class="hint">Destino das respostas Gemini: <strong>'+E(channel)+
         '</strong>. Prefixo '+E(prefixStyle)+'[Nexus Aterna] e mensagem &amp;r'+E(bodyStyle)+
-        '. Configurável em Configurações. Requer mod pareado e /nexusclient chat on. A IA não executa comandos do Minecraft por voz.</p></section></div>';
+        '. Configurável em Configurações. Requer mod pareado e Chat do Nexus autorizado em F8. A IA não executa comandos do Minecraft por voz.</p></section></div>';
   }
   function detail(){
     if(busy)return "Aguardando a resposta da IA...";

@@ -39,9 +39,9 @@ window.NexusRPMemoriesUpgrade=function(rp,views){
       '<div class="buttons"><button class="btn gold" type="submit"'+(busy?" disabled":"")+'>'+
       (editing?"SALVAR ALTERAÇÃO NO MOD":"REGISTRAR NO MOD")+'</button>'+
       (editing?btn("cancel","CANCELAR EDIÇÃO"):"")+'</div></form>'+
-      '<p class="hint">Exige <code>/nexusclient memory panel on</code> no Minecraft. '+
+      '<p class="hint">Exige <code>F8 > Autorizações > Memórias > Editor do site</code> no Minecraft. '+
       'Para permitir que a IA consulte memórias relevantes, a autorização é separada: '+
-      '<code>/nexusclient memory ai on</code>. Na aba Voz, marque a consulta de memórias.</p>'+
+      '<code>F8 > Autorizações > Memórias > Memórias para IA</code>. Na aba Voz, marque a consulta de memórias.</p>'+
       '</section>'+
       '<section class="card"><div class="card-header"><h2>ARQUIVO DO MINECRAFT ('+
       E(total)+"/200)</h2></div>"+

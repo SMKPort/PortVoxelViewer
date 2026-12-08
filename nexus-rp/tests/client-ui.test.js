@@ -55,10 +55,12 @@ test("Client-only config retains mode, custom channel, independent styling and s
  const client=views.cliente();
  assert.ok(client.includes("GERAR CÓDIGO DE PAREAMENTO"));
  assert.ok(client.includes("DIAGNÓSTICO DA API"));
- for(const command of [
-   "/nexusclient situacao","/nexusclient awakening status",
-   "/nexusclient awakening journal recent","/nexusclient macro status"
- ])assert.ok(client.includes('data-v4-copy="'+command+'"'));
+ for(const panel of ["F8 > AUTORIZAÇÕES","F8 > AUTORIZAÇÕES > COMBATE",
+   "F8 > AUTORIZAÇÕES > MEMÓRIAS"])
+   assert.ok(client.includes(panel));
+ assert.ok(!client.includes("data-v4-copy="));
+ assert.ok(!client.includes("/nexusclient pair"));
+ assert.ok(!client.includes("F9"));
 });
 test("Custom chat settings sync to mod and voice follows browser configuration",()=>{
  const c=source("client.js"),v=source("voice.js"),app=source("app.js");

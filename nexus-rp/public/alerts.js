@@ -68,7 +68,7 @@ window.NexusRPAlertsUpgrade=function(rp,views){
       '<p class="subheading">Escolha exatamente onde cada aviso aparece: somente HUD, somente chat, ambos ou desligado. O mod continua monitorando com o site fechado.</p>'+
       '<div class="grid two"><section class="card"><div class="card-header"><h2>COMPORTAMENTO AUTÔNOMO</h2></div>'+
       '<div class="rp-evo-emergency '+(remote?.online?"online":"")+'"><strong id="rpAlertsStatus">'+E(statusText())+'</strong></div>'+
-      '<p class="hint">Somente os alertas enviados ao chat exigem as permissões de chat e autonomia. Para publicar no servidor, ative: <code>/nexusclient telemetry on</code>, <code>/nexusclient mind on</code>, <code>/nexusclient chat on</code> e <code>/nexusclient autonomy on</code>.</p>'+
+      '<p class="hint">Somente os alertas enviados ao chat exigem as permissões de chat e autonomia. Para publicar no servidor, abra F8 > Autorizações > Geral e ative Telemetria do jogo, Nexus Mind, Chat do Nexus e Autonomia narrativa.</p>'+
       '<form id="rpAlertSettings" class="nexus-alert-form">'+destinations+
       '<label class="field"><span class="field-label">INTERVALO MÍNIMO ENTRE ALERTAS DE COMBATE (SEGUNDOS)</span>'+
       '<input type="number" name="cooldownSeconds" min="15" max="180" step="5" value="'+E(values.cooldownSeconds)+'"'+disabled+'>'+

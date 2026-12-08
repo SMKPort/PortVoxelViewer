@@ -152,29 +152,29 @@ window.NexusRPClientUpgrade=function(rp,views){
    '<section class="card"><div class="card-header"><h2>VINCULAÇÃO SEGURA</h2></div>'+
    '<div class="rp-evo-emergency '+(on?"online":"")+'"><strong>'+(on?"MINECRAFT CONECTADO":"AGUARDANDO MINECRAFT")+'</strong><span>Jogador: '+E(player)+'</span></div>'+
    '<p class="hint">1. Instale o mod Nexus Aterna Client na pasta mods do Minecraft 1.21.1 com NeoForge.</p>'+ 
-   '<p class="hint"><strong>Canal neural privado 2.2:</strong> no Minecraft, use <code>/nexusclient private on</code> e pressione <strong>N</strong> para conversar sem enviar mensagens pelo /l. Você também pode ativar a independência narrativa e a iniciativa privada opcionalmente. As conversas não são publicadas neste painel.</p>'+ 
+   '<p class="hint"><strong>Canal neural privado 2.2:</strong> no Minecraft, abra <strong>F8 > Autorizações > Geral</strong>, ative Canal privado e pressione <strong>N</strong> para conversar sem enviar mensagens pelo /l. Você também pode ativar a independência narrativa e a iniciativa privada opcionalmente. As conversas não são publicadas neste painel.</p>'+ 
    '<p><a href="https://github.com/SMKPort/PortVoxelViewer/actions/workflows/nexus-client-build.yml?query=branch%3Anexus-aterna-3.0" target="_blank" rel="noopener noreferrer">Ver as compilações do Nexus Client 4.0 no GitHub Actions</a></p>'+
    '<p class="hint">2. Nas Configurações, informe a chave HTTPS da Render uma vez. Marque <strong>Lembrar neste dispositivo</strong> para não precisar digitá-la novamente. Não precisa de senha RCON.</p>'+
-   '<p class="hint">3. No jogo, execute <code>/nexusclient pair SEU_CODIGO</code>. Este comando é executado no cliente, não no servidor.</p>'+
-   '<p class="hint">4. Autorize mensagens com <code>/nexusclient chat on</code> e telemetria com <code>/nexusclient telemetry on</code>.</p>'+
+   '<p class="hint">3. No jogo, pressione <strong>F8 > Autorizações > Geral > Pareamento Render</strong> e digite o código temporário.</p>'+
+   '<p class="hint">4. Em <strong>F8 > Autorizações > Geral</strong>, ligue Chat do Nexus e Telemetria do jogo.</p>'+
    '<div class="buttons">'+button("settings","CONFIGURAR CÓDIGO HTTPS","alt")+button("pair","GERAR CÓDIGO DE PAREAMENTO","gold")+button("status","VERIFICAR CONEXÃO","ghost")+'</div>'+
-   (lastPair?'<div class="rp-pair-code"><small>CÓDIGO TEMPORÁRIO (10 MIN)</small><strong>'+E(lastPair.code)+'</strong><p>Digite no chat do Minecraft:</p><code>/nexusclient pair '+E(lastPair.code)+'</code></div>':'<div class="empty" style="margin-top:15px">Nenhum código pendente. Use Gerar Código para vincular seu Minecraft.</div>')+
+   (lastPair?'<div class="rp-pair-code"><small>CÓDIGO TEMPORÁRIO (10 MIN)</small><strong>'+E(lastPair.code)+'</strong><p>No Minecraft, abra F8 > Autorizações > Geral > Pareamento Render e informe este código.</p></div>':'<div class="empty" style="margin-top:15px">Nenhum código pendente. Use Gerar Código para vincular seu Minecraft.</div>')+
    '<p class="hint">A sessão pode precisar ser pareada novamente depois que o serviço da Render reiniciar.</p></section>'+
    '<section class="card"><div class="card-header"><h2>CAPACIDADES DO CLIENTE</h2></div>'+
    '<div class="kv"><span>Chat</span><span class="value">Sua própria conta</span></div>'+
    '<div class="kv"><span>Vida e dano</span><span class="value">Leitura do cliente</span></div>'+
    '<div class="kv"><span>Efeitos ativos</span><span class="value">Leitura do cliente</span></div>'+
-   '<div class="kv"><span>Visão Arcana</span><span class="value">Análise manual no F9</span></div>'+
+   '<div class="kv"><span>Memórias</span><span class="value">Gerenciadas por F8 e pelo site</span></div'+
 
    '<div class="divider"></div><div class="notice">Mensagens enviadas pelo painel são transmitidas como mensagens normais do personagem e ficam sujeitas às regras, filtros e limites do servidor. Não é possível executar comandos de administrador ou modificar outros jogadores.</div>'+
    '<div class="buttons">'+button("open-events","MONITORAR EVENTOS","alt")+button("open-alerts","ALERTAS DO NEXUS","gold")+button("open-mind","NEXUS MIND 2.0","gold")+button("open-chat","ABRIR COMUNICADOR","alt")+'</div></section></div>'+
    '<section class="card v4-client-guide" style="margin-top:16px"><div class="card-header"><h2>NEXUS 4.0 · PROTOCOLOS NO JOGO</h2><span class="badge">CLIENT SIDE</span></div>'+
    '<p class="hint">A inteligência contextual da 4.0 roda no mod, não no navegador. Instale a versão 4.0 e abra os painéis no jogo. Nenhuma ação de emergência é habilitada por estes botões.</p>'+
    '<div class="v4-client-grid">'+
-   '<div class="v4-command-tile"><strong>◉ SITUAÇÃO ATUAL</strong><p>Vida, mana e análise do contexto observado.</p><code>/nexusclient situacao</code><button type="button" data-v4-copy="/nexusclient situacao">COPIAR COMANDO ↗</button></div>'+
-   '<div class="v4-command-tile"><strong>✚ PROTEÇÃO CONTEXTUAL</strong><p>Configuração e suspensão de macros em vida crítica.</p><code>/nexusclient awakening status</code><button type="button" data-v4-copy="/nexusclient awakening status">COPIAR COMANDO ↗</button></div>'+
-   '<div class="v4-command-tile"><strong>▤ MEMÓRIA NARRATIVA</strong><p>Registre e consulte eventos do Port.</p><code>/nexusclient awakening journal recent</code><button type="button" data-v4-copy="/nexusclient awakening journal recent">COPIAR COMANDO ↗</button></div>'+
-   '<div class="v4-command-tile"><strong>⌁ MACROS DE COMBATE</strong><p>Consulte o estado das macros.</p><code>/nexusclient macro status</code><button type="button" data-v4-copy="/nexusclient macro status">COPIAR COMANDO ↗</button></div>'+
+   '<div class="v4-command-tile"><strong>◉ AUTORIZAÇÕES</strong><p>Ative chat, telemetria, IA e permissões no menu do mod.</p><strong>F8 > AUTORIZAÇÕES</strong></div>'+
+   '<div class="v4-command-tile"><strong>✚ PROTEÇÃO CONTEXTUAL</strong><p>Configuração e avisos em vida crítica.</p><strong>F8 > AUTORIZAÇÕES > COMBATE</strong></div>'+
+   '<div class="v4-command-tile"><strong>▤ MEMÓRIAS</strong><p>Edite memórias do Port sem comandos de chat.</p><strong>F8 > AUTORIZAÇÕES > MEMÓRIAS</strong></div>'+
+   '<div class="v4-command-tile"><strong>⌁ PROTOCOLOS DE COMBATE</strong><p>Consulte sequências e gatilhos no menu.</p><strong>F8 > AUTORIZAÇÕES > COMBATE</strong></div>'+
    '</div></section>'+
    '<section class="card" style="margin-top:16px"><div class="card-header"><h2>DIAGNÓSTICO DA API</h2></div>'+
    '<p class="hint">Verifica se seu navegador consegue acessar a Render e se as rotas estão respondendo JSON. Não exibe sua senha nem o código de acesso.</p>'+

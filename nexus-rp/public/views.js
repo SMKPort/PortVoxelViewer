@@ -46,9 +46,9 @@ return '<form id="functionForm">'+[
 return {
 painel(){
 const connected=rp.isConnected();
-const command=(title,detail,value)=>
+const command=(title,detail,menu)=>
   '<article class="v4-feature"><h3>'+E(title)+'</h3><p>'+E(detail)+'</p>'+
-  '<button type="button" data-v4-copy="'+E(value)+'">COPIAR COMANDO</button></article>';
+  '<span class="hint">No Minecraft: '+E(menu)+'</span></article>';
 return '<section class="v4-hero"><div class="v4-hero-content">'+
   '<div class="v4-edition">NÚCLEO ARCANO / NEXUS 4.0</div>'+
   '<h1>O próximo estágio<br>do <em>Nexus Aterna.</em></h1>'+
@@ -72,15 +72,15 @@ return '<section class="v4-hero"><div class="v4-hero-content">'+
   '<div class="v4-section-head"><div><small>02 / PROTOCOLOS</small>'+
   '<h2>Funções disponíveis no jogo</h2></div></div>'+
   '<div class="v4-feature-grid">'+
-  command("Situação atual","Vida, mana e protocolos observados.","/nexusclient situacao")+
+  command("Situação atual","Vida, mana e protocolos observados.","F8 > Visão geral")+
   command("Proteção contextual","Estado do protocolo que suspende protocolos ofensivos em vida crítica.",
-    "/nexusclient awakening status")+
+    "F8 > Autorizações > Combate > Configurar proteção")+
   command("Diário narrativo","Consultar eventos pessoais salvos no jogo.",
-    "/nexusclient awakening journal recent")+
+    "F8 > Autorizações > Combate > Diário de combate")+
   command("Protocolos de Combate","Verificar sequências e gatilhos ativos.",
-    "/nexusclient protocolos status")+
+    "F8 > Autorizações > Combate > Protocolos de Combate")+
   command("Editor do HUD","Configurar o tamanho e a posição.",
-    "/nexusclient hud edit")+'</div>'+
+    "F7 ou F8 > Autorizações > Ferramentas > Editor de HUD")+'</div>'+
   '<div class="v4-section-head"><div><small>03 / MONITORAMENTO</small>'+
   '<h2>Eventos e alertas</h2></div></div>'+
   '<div class="buttons">'+b("go-eventos","EVENTOS DO JOGO","gold")+
@@ -104,7 +104,7 @@ return h("CONEXÃO / NEXUS","Configurações de comunicação",
       '<p class="hint">O comando personalizado não precisa pertencer à lista de atalhos. '+
       'Ele deve existir no servidor e ser um comando de mensagens, com até cinco argumentos fixos.</p>')+
     card("INSTRUÇÕES",'<p class="hint">1. Salve o acesso HTTPS. 2. Gere um código na aba Nexus Client.'+
-      ' 3. No jogo execute /nexusclient pair CODIGO e /nexusclient chat on.'+
+      ' 3. No jogo pressione F8, abra Autorizações > Pareamento Render e informe o código. Ative Chat do Nexus na aba Geral.'+
       ' 4. Configure individualmente o destino dos avisos na aba Alertas.</p>'+
       b("go-cliente","VERIFICAR PAREAMENTO","gold")+
       b("go-alertas","CONFIGURAR AVISOS","ghost"))+'</div>'+

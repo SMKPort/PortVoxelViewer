@@ -47,11 +47,12 @@ test("4.0.6 overview focuses on actual client sensors, not removed RP modules",(
   assert.ok(html.includes("AGUARDANDO PAREAMENTO"));
   assert.ok(!html.includes("ENERGIA ARCANA RP"));
   assert.ok(!html.includes("INTEGRIDADE RP"));
-  for(const cmd of [
-    "/nexusclient situacao","/nexusclient awakening status",
-    "/nexusclient awakening journal recent","/nexusclient protocolos status",
-    "/nexusclient hud edit"
-  ])assert.ok(html.includes('data-v4-copy="'+cmd+'"'));
+  for(const panel of [
+    "F8 &gt; Visão geral",
+    "F8 &gt; Autorizações &gt; Combate",
+    "F7 ou F8 &gt; Autorizações &gt; Ferramentas"
+  ])assert.ok(html.includes(panel));
+  assert.ok(!html.includes("data-v4-copy="));
   for(const removed of ["go-armadura","go-rituais","go-emergencia","go-ao_vivo"])
     assert.ok(!html.includes(removed));
   assert.ok(overview(true).includes("CONECTADO"));
