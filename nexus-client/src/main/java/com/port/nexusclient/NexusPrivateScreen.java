@@ -18,7 +18,12 @@ import java.util.List;
 final class NexusPrivateScreen extends Screen {
     private EditBox entry;
     private int scroll=0;
-    NexusPrivateScreen(){super(Component.literal("Nexus Aterna · Canal Neural Privado"));}
+    private final Screen parent;
+    NexusPrivateScreen(){this(null);}
+    NexusPrivateScreen(Screen parent){
+        super(Component.literal("Nexus Aterna · Canal Neural Privado"));
+        this.parent=parent;
+    }
 
     @Override
     protected void init(){
@@ -129,6 +134,7 @@ final class NexusPrivateScreen extends Screen {
         // Render widgets after the panel to avoid covering the message box and buttons.
         super.render(graphics,mouseX,mouseY,delta);
     }
+    @Override public void onClose(){minecraft.setScreen(parent);}
     private record ScreenRow(FormattedCharSequence text,int color){}
     private String trim(String value,int width){
         if(font.width(value)<=width)return value;

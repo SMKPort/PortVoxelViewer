@@ -38,7 +38,7 @@ final class NexusHubScreen extends Screen {
                     "EDITAR HUD  (F7)",b->minecraft.setScreen(new NexusHudEditorScreen(this))));
                 addRenderableWidget(NexusMenuButton.make(x+14+(w-21)/2,y+195,
                     (w-21)/2,24,
-                    "PERMISSÕES",b->NexusMenuTheme.open(minecraft,"ajustes")));
+                    "AUTORIZAÇÕES",b->NexusMenuTheme.open(minecraft,"ajustes")));
             }
         }
         addRenderableWidget(NexusMenuButton.make(l.right()-91,l.bottom()-31,80,20,

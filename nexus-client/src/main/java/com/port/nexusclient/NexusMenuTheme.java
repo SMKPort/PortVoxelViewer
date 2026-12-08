@@ -29,7 +29,7 @@ final class NexusMenuTheme {
         new Navigation("feiticos","✦  FEITIÇOS","MAGIAS"),
         new Navigation("automacao","⚡ AUTOMAÇÃO","AUTO"),
         new Navigation("reservatorios","▣  RESERVATÓRIOS","RESERV."),
-        new Navigation("ajustes","⚙  AJUSTES","AJUSTES")
+        new Navigation("ajustes","⚙  AUTORIZAÇÕES","PERM.")
     };
     private NexusMenuTheme(){}
 

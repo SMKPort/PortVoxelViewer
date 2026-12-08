@@ -19,6 +19,11 @@ final class NexusPermissionControls {
             case "privateProactive" -> NexusPrivateMind.autonomous();
             case "privateMemory" -> NexusPrivateMind.memoryEnabled();
             case "memoryPanel" -> ClientConfig.allowMemoryPanel;
+            case "geminiMemory" -> ClientConfig.allowGeminiMemory;
+            case "autoMana" -> NexusAutoMana.enabled();
+            case "awakeningProtect" -> NexusAwakening.protectionEnabled();
+            case "awakeningWarn" -> NexusAwakening.warningsEnabled();
+            case "awakeningDiary" -> NexusAwakening.journalEnabled();
             case "privateFreedom" -> NexusPrivateMind.freedomEnabled();
             case "magic" -> NexusArcaneSensor.settingEnabled();
             case "combatHud" -> NexusHudSettings.get("combat").enabled;
@@ -73,6 +78,17 @@ final class NexusPermissionControls {
                     throw new IllegalStateException("Pareie o Nexus Client antes de liberar a edição pelo site.");
                 ClientConfig.allowMemoryPanel=on;
             }
+            case "geminiMemory" -> {
+                if(on&&(ClientConfig.token.isBlank()||!ClientConfig.allowChat))
+                    throw new IllegalStateException(
+                        "Pareie e autorize o chat antes de liberar memórias à IA.");
+                ClientConfig.allowGeminiMemory=on;
+                ClientConfig.save();
+            }
+            case "autoMana" -> NexusAutoMana.setEnabled(on);
+            case "awakeningProtect" -> NexusAwakening.protection(on);
+            case "awakeningWarn" -> NexusAwakening.warnings(on);
+            case "awakeningDiary" -> NexusAwakening.journal(on);
             case "privateMemory" -> {
                 // Unlike the legacy memory-off chat command, this only stops
                 // future writes. A permission menu must not silently erase data.

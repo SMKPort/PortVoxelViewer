@@ -86,13 +86,25 @@ final class ClientLink {
                 ClientConfig.allowMemoryPanel=false;
                 ClientConfig.allowGeminiMemory=false;
                 ClientConfig.save();reset();
-                NexusClientMod.notifyPlayer("Vinculado! Ative /nexusclient chat on e /nexusclient telemetry on se desejar.");
+                NexusClientMod.notifyPlayer("Vinculado! Abra F8 > Autorizações e escolha o que deseja ativar.");
             } else {
                 NexusClientMod.notifyPlayer("Falha no pareamento: "+errorText(res));
             }
         })).exceptionally(err -> {mc.execute(() ->
             NexusClientMod.notifyPlayer("Não foi possível alcançar o painel HTTPS. Verifique sua conexão."));
             return null;});
+    }
+
+    /** Owner-requested disconnect. Keep all recorded memories; revoke active privileges. */
+    static void unpair(){
+        NexusPermissions.off();
+        NexusSpeaker.stop();
+        NexusPrivateMind.resetSession();
+        ClientConfig.token="";
+        ClientConfig.save();
+        reset();
+        NexusClientMod.notifyPlayer(
+            "Nexus desconectado. Autorizações revogadas; memórias preservadas.");
     }
 
     static void tick() {

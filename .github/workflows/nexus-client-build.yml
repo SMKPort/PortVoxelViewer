@@ -75,6 +75,13 @@ jobs:
             nexus-client/src/main/java/com/port/nexusclient/NexusWakeWords.java \
             nexus-client/verification/NexusWakeWordsTest.java
           java -ea -cp /tmp/nexus-wake-tests com.port.nexusclient.NexusWakeWordsTest
+      - name: Ensure chat command tree exposes only the F8 menu fallback
+        run: |
+          count=$(grep -o 'Commands.literal(' nexus-client/src/main/java/com/port/nexusclient/NexusClientMod.java | wc -l)
+          test "$count" -eq 2
+          grep -q 'new NexusHubScreen(null)' nexus-client/src/main/java/com/port/nexusclient/NexusClientMod.java
+          grep -q 'new NexusPairingScreen(this)' nexus-client/src/main/java/com/port/nexusclient/NexusPermissionsScreen.java
+          grep -q 'NexusPermissionControls.toggle(entry.id)' nexus-client/src/main/java/com/port/nexusclient/NexusPermissionsScreen.java
       - name: Test in-game permission dependencies and consent
         run: |
           mkdir -p /tmp/nexus-menu-tests

@@ -24,6 +24,18 @@ public final class NexusPermissionControlsTest {
         NexusPermissionControls.set("memoryPanel",true);
         check(ClientConfig.allowMemoryPanel,"Owner authorizes website editor");
         NexusPermissionControls.set("memoryPanel",false);
+        NexusPermissionControls.set("awakeningWarn",true);
+        check(NexusAwakening.warn,"Warnings enabled via same menu");
+        NexusPermissionControls.set("awakeningWarn",false);
+        check(!NexusAwakening.warn,"Warnings can be revoked via same menu");
+        NexusPermissionControls.set("awakeningDiary",true);
+        check(NexusAwakening.diary,"Combat diary authorized via same menu");
+        NexusPermissionControls.set("awakeningProtect",true);
+        check(NexusAwakening.protect,"Critical protection authorized via same menu");
+        NexusPermissionControls.set("awakeningProtect",false);
+        NexusPermissionControls.set("autoMana",false);
+        check(!NexusAutoMana.enabled,"Automatic mana protection off");
+
         check(!ClientConfig.allowMemoryPanel,"Owner revokes website editor");
         NexusPermissionControls.set("chat",true);
         NexusPermissionControls.set("mind",true);
@@ -81,7 +93,7 @@ public final class NexusPermissionControlsTest {
     }
 }
 final class ClientConfig {
-    static boolean allowChat,allowTelemetry,allowMind,allowAutonomy,allowAITelemetry,allowMemoryPanel;
+    static boolean allowChat,allowTelemetry,allowMind,allowAutonomy,allowAITelemetry,allowMemoryPanel,allowGeminiMemory;
     static String token="";
     static void save(){}
 }
@@ -167,4 +179,19 @@ final class NexusAutoHeal {
     static boolean enabled;
     static boolean enabled(){return enabled;}
     static void setEnabled(boolean on){enabled=on;}
+}
+
+final class NexusAutoMana {
+    static boolean enabled;
+    static boolean enabled(){return enabled;}
+    static void setEnabled(boolean on){enabled=on;}
+}
+final class NexusAwakening {
+    static boolean protect,warn,diary;
+    static boolean protectionEnabled(){return protect;}
+    static boolean warningsEnabled(){return warn;}
+    static boolean journalEnabled(){return diary;}
+    static String protection(boolean on){protect=on;return "proteção";}
+    static String warnings(boolean on){warn=on;return "avisos";}
+    static String journal(boolean on){diary=on;return "diário";}
 }
